@@ -46,5 +46,8 @@ export function RepoSync({projectId,automatic,canSync}: {projectId:string;automa
       }).catch(() => {});
     return () => { disposed = true; };
   },[automatic,canSync,projectId,router]);
-  return <RequestButton label="立即同步" endpoint="/api/github/sync" disabled={!canSync} data={{projectId}}/>;
+  return <div className="inline">
+    <RequestButton label="立即同步" endpoint="/api/github/sync" disabled={!canSync} data={{projectId}}/>
+    {canSync && <RequestButton label="补查历史提交" endpoint="/api/github/sync" data={{projectId,fullHistory:true}}/>}
+  </div>;
 }

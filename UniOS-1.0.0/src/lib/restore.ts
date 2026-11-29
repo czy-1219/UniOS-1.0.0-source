@@ -6,9 +6,8 @@ import { fromBufferPromise,type Entry,type ZipFile } from "yauzl";
 import { openWorkspace,storageRoot } from "@/db";
 import * as s from "@/db/schema";
 import { artifactPathPattern } from "./artifacts";
+import { backupLimits,BackupError,checkBackupLimit } from "./backup-limits";
 
-const MB = 1024*1024;
-export const maxBackupBytes = 256*MB;
 const restoreRoot = path.join(storageRoot,"restored");
 const tables = {
   projects:s.projects, githubRepos:s.githubRepos, githubCommits:s.githubCommits,
@@ -20,7 +19,6 @@ type TableKey = keyof typeof tables;
 type Row = Record<string,unknown>;
 const tableKeys = Object.keys(tables) as TableKey[];
 
-export class BackupError extends Error {}
 function invalid(message: string):never { throw new BackupError(message); }
 function isRecord(value:unknown):value is Row {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -36,12 +34,12 @@ async function readEntry(zip:ZipFile,entry:Entry,maximum:number) {
 }
 
 async function inspectBackup(zip:ZipFile) {
-  if (zip.entryCount > 60000) invalid("备份包含的文件过多。");
+  checkBackupLimit("entries",zip.entryCount);
   const entries = new Map<string,Entry>();
   let total = 0;
   for await (const entry of zip.eachEntry()) {
     total += entry.uncompressedSize;
-    if (total > 768*MB) invalid("备份解压后的大小超过 768 MB。");
+    checkBackupLimit("expanded",total);
     if (entry.fileName.endsWith("/")) continue;
     if (entries.has(entry.fileName)) invalid("备份中存在重名文件。");
     entries.set(entry.fileName,entry);
@@ -49,7 +47,8 @@ async function inspectBackup(zip:ZipFile) {
   const manifest = entries.get("data.json");
   if (!manifest) invalid("缺少 data.json，请选择 UniOS 导出的 ZIP。");
   let data:unknown;
-  try { data = JSON.parse((await readEntry(zip,manifest,32*MB)).toString("utf8")); }
+  checkBackupLimit("manifest",manifest.uncompressedSize);
+  try { data = JSON.parse((await readEntry(zip,manifest,backupLimits.manifest)).toString("utf8")); }
   catch (error) { if (error instanceof BackupError) throw error; invalid("无法读取备份的数据清单。"); }
   if (!isRecord(data) || (data.formatVersion!==1 && data.formatVersion!==2 && data.formatVersion!==3)) invalid("备份版本不受支持。");
 
@@ -77,7 +76,7 @@ async function inspectBackup(zip:ZipFile) {
     const relative = row.filePath;
     const entry = entries.get("artifacts/"+relative);
     if (!entry) { missing++; continue; }
-    if (entry.uncompressedSize > 20*MB) invalid("备份中有附件超过 20 MB。");
+    checkBackupLimit("attachment",entry.uncompressedSize);
     if (files.has(relative)) invalid("备份中有重复的附件路径。");
     files.set(relative,entry);
   }
@@ -90,6 +89,7 @@ async function inspectBackup(zip:ZipFile) {
 }
 
 export async function restoreBackup(bytes:Buffer,commit:boolean) {
+  checkBackupLimit("compressed",bytes.length);
   const zip = await fromBufferPromise(bytes,{strictFileNames:true,validateEntrySizes:true});
   let staging:string|undefined;
   try {
@@ -121,7 +121,7 @@ export async function restoreBackup(bytes:Buffer,commit:boolean) {
     for (const [relative,entry] of files) {
       const target = path.join(staging,"artifacts",...relative.split("/"));
       await mkdir(path.dirname(target),{recursive:true});
-      await writeFile(target,await readEntry(zip,entry,20*MB),{flag:"wx"});
+      await writeFile(target,await readEntry(zip,entry,backupLimits.attachment),{flag:"wx"});
     }
 
     const directory = path.join(restoreRoot,"workspace-"+crypto.randomUUID());

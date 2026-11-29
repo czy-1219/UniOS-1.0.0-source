@@ -34,13 +34,13 @@ npm run dev
 
 开发模式默认使用项目里的 `storage/`，数据目录也可通过 `UNIOS_STORAGE_DIR` 指定。常规生产命令为 `npm run build` 和 `npm start`。
 
-运行 `npm run package:source` 可生成 `dist/UniOS-<版本>-source.zip` 和 SHA-256 校验文件。源码包按清单收录源码、数据库迁移、依赖锁文件和启动说明。正式开源时，由作者选择许可证并在仓库根目录添加 `LICENSE`，再通过 GitHub Releases 发布源码包。
+运行 `npm test` 可验证 GitHub 分页与备份恢复。运行 `npm run package:source` 可生成 `dist/UniOS-<版本>-source.zip` 和 SHA-256 校验文件。正式版本可从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载，源码按 [MIT 许可证](LICENSE) 授权。
 
 ## GitHub 与模型
 
 复制 [.env.example](.env.example) 为 `.env.local`，修改后重启。
 
-- 公开仓库可直接同步。私有仓库需要配置有读取权限的 `GITHUB_TOKEN`。绑定 `owner/repo` 或 GitHub 仓库链接后可手动同步，进入项目时对超过 30 分钟未同步的仓库发起一次同步。每仓库每轮读取最新 30 条提交并补全改动文件。
+- 公开仓库可直接同步。私有仓库需要配置有读取权限的 `GITHUB_TOKEN`。绑定后可手动同步，进入项目时会对超过 30 分钟未同步的仓库发起同步。同步会翻完本轮提交分页再更新同步时间。旧版漏记的提交可用「补查历史提交」找回。
 - `LLM_API_KEY` 和 `LLM_MODEL` 启用 AI 功能。兼容服务可填写 `LLM_BASE_URL`（通常以 `/v1` 结尾）。点击 AI 操作时，相应的速记或项目记录将发送给该服务。
 - `Cmd/Ctrl+K` 随时打开速记。设置页可下载完整 ZIP，其中包含 JSON、Markdown 和归档附件。
 
@@ -54,7 +54,7 @@ npm run dev
 
 ## 恢复备份
 
-在设置页选择 UniOS 导出的 ZIP，先预览项目、笔记和附件数量，再点「恢复到独立工作区」。恢复目录位于当前存储目录下的 `restored/`。页面会提供启动命令，在另一个本地端口打开恢复后的副本。ZIP 文件上限为 256 MB，解压总量上限为 768 MB。
+在设置页选择 UniOS 导出的 ZIP，先预览项目、笔记和附件数量，再点「恢复到独立工作区」。页面会提供启动命令，在另一个本地端口打开恢复后的副本。导出和恢复均使用 256 MB 的 ZIP 上限和 768 MB 的解压总量上限。附件缺失、无法读取或超限时，设置页会提示具体原因。
 
 ## 数据库
 

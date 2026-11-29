@@ -324,7 +324,7 @@ export const weeklyReviews = sqliteTable("weekly_reviews", {
 
 2. **GitHub 增量同步（`src/lib/github.ts`）**：
 * 拉取仓库信息（更新 `languagesJson`）及提交记录（传入 `since = repo.lastSyncedAt`）。
-* 对新拉取的每条 Commit（单次最多拉取最近 30 条），补拉一次详情获取 `files[].filename` 存入 `filesChangedJson`，解决 `fix`/`update` 等无意义 Commit 信息的问题。
+* 逐页拉取本轮提交，每页 30 条。在本轮全部分页面和提交详情读取成功后再推进同步点。对新增的提交读取详情，并将 `files[].filename` 存入 `filesChangedJson`。
 * 同步完成后自动更新 `github_repos.lastSyncedAt` 和 `projects.lastActivityAt`。
 
 
