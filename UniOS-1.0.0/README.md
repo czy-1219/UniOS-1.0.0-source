@@ -4,6 +4,10 @@ UniOS 是本地运行的个人成长工作台，用来记录学习项目、技�
 
 ## 下载后启动
 
+Windows x64 推荐从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载 `UniOS-1.0.1-windows-x64.zip`。解压后双击 `Start-UniOS.cmd`，即可启动内置的 Node.js 和 SQLite。升级时关闭旧版，把新版解压到新目录，继续使用同一个本机数据目录。
+
+### 源码版
+
 1. 安装 [Node.js](https://nodejs.org/en/download)（推荐 24，最低 22.2）。安装包包含 npm。
 2. 解压 UniOS 源码 ZIP。Windows 双击 `Start-UniOS.cmd`。macOS 或 Linux 在解压后的项目目录运行 `npm run personal -- --open-browser`。
 3. 第一次启动会联网安装依赖、构建并自动建库。随后浏览器会打开 [工作台](http://127.0.0.1:3000)。停止服务可在启动窗口按 `Ctrl+C`。
@@ -34,7 +38,7 @@ npm run dev
 
 开发模式默认使用项目里的 `storage/`，数据目录也可通过 `UNIOS_STORAGE_DIR` 指定。常规生产命令为 `npm run build` 和 `npm start`。
 
-运行 `npm test` 可验证 GitHub 分页与备份恢复。运行 `npm run package:source` 可生成 `dist/UniOS-<版本>-source.zip` 和 SHA-256 校验文件。正式版本可从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载，源码按 [MIT 许可证](LICENSE) 授权。
+运行 `npm test` 可验证 GitHub 分页与备份恢复。运行 `npm run package:source` 可生成源码 ZIP 和 SHA-256 校验文件。在 Windows x64 和 Node.js 24 上运行 `npm run package:windows` 可生成带运行环境的便携包，首次打包需下载并校验官方 Node.js 压缩包。源码按 [MIT 许可证](LICENSE) 授权。
 
 ## GitHub 与模型
 

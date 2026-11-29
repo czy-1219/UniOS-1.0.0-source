@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 type Summary = {projects:number;notes:number;tasks:number;reviews:number;milestones:number;attachments:number;missing:number};
 
-export function RestorePanel({directories}: {directories:string[]}) {
+export function RestorePanel({directories,portable}: {directories:string[];portable:boolean}) {
   const [file,setFile] = useState<File>();
   const [summary,setSummary] = useState<Summary>();
   const [directory,setDirectory] = useState("");
@@ -43,11 +43,11 @@ export function RestorePanel({directories}: {directories:string[]}) {
     {[...new Set([...(directory ? [directory] : []),...directories])].map(location=><details key={location} open={location===directory}>
       <summary>打开已恢复的工作区</summary>
       <p className="subtle break-all">{location}</p>
-      <p className="subtle">在 UniOS 项目目录另开一个终端，选择对应命令：</p>
+      <p className="subtle">{portable ? "在便携包解压目录另开一个 PowerShell 窗口：" : "在 UniOS 项目目录另开一个终端，选择对应命令："}</p>
       <h3>Windows PowerShell</h3>
-      <pre className="card whitespace-pre-wrap break-all">{"$env:UNIOS_STORAGE_DIR = '"+location.replaceAll("'","''")+"'\nnpm.cmd run personal -- --port 3001"}</pre>
-      <h3>macOS / Linux</h3>
-      <pre className="card whitespace-pre-wrap break-all">{"UNIOS_STORAGE_DIR='"+location.replaceAll("'","'\\''")+"' npm run personal -- --port 3001"}</pre>
+      <pre className="card whitespace-pre-wrap break-all">{"$env:UNIOS_STORAGE_DIR = '"+location.replaceAll("'","''")+"'\n"+(portable ? ".\\Start-UniOS.cmd --port 3001" : "npm.cmd run personal -- --port 3001")}</pre>
+      {!portable && <><h3>macOS / Linux</h3>
+      <pre className="card whitespace-pre-wrap break-all">{"UNIOS_STORAGE_DIR='"+location.replaceAll("'","'\\''")+"' npm run personal -- --port 3001"}</pre></>}
       <a className="text-link" href="http://127.0.0.1:3001" target="_blank" rel="noreferrer">打开 3001 端口的工作台</a>
     </details>)}
   </div>;
