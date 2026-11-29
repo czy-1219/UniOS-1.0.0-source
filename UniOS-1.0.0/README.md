@@ -1,0 +1,64 @@
+# UniOS
+
+UniOS 是本地运行的个人成长工作台，用来记录学习项目、技能里程碑、科研实验、知识笔记和每周复盘。每台电脑使用自己的 SQLite 数据库和附件目录，网页只监听本机的 `127.0.0.1`。
+
+## 下载后启动
+
+1. 安装 [Node.js](https://nodejs.org/en/download)（推荐 24，最低 22.2）。安装包包含 npm。
+2. 解压 UniOS 源码 ZIP。Windows 双击 `Start-UniOS.cmd`。macOS 或 Linux 在解压后的项目目录运行 `npm run personal -- --open-browser`。
+3. 第一次启动会联网安装依赖、构建并自动建库。随后浏览器会打开 [工作台](http://127.0.0.1:3000)。停止服务可在启动窗口按 `Ctrl+C`。
+
+首次使用是空白工作区，可以直接新建项目。首次安装后，记录项目、笔记和周复盘可离线使用。GitHub 同步和外部 AI 服务需要联网。端口被占用时，可以运行 `npm run personal -- --port 3002 --open-browser`（PowerShell 用 `npm.cmd`）。
+
+### 数据存在哪里
+
+| 系统 | 新安装的默认目录 |
+| --- | --- |
+| Windows | `%LOCALAPPDATA%\UniOS` |
+| macOS | `~/Library/Application Support/UniOS` |
+| Linux | `$XDG_DATA_HOME/unios`，未设置时使用 `~/.local/share/unios` |
+
+设置页会显示实际使用的路径。数据目录包含 `unios.db`、`artifacts/` 和已恢复的副本。已有项目内的 `storage/unios.db` 会继续在原目录使用。也可在 `.env.local` 里使用绝对路径指定 `UNIOS_STORAGE_DIR`。个人启动入口默认使用电脑时区，可用 `UNIOS_TIME_ZONE` 指定。
+
+升级时，先从设置页导出 ZIP，再解压新版并启动。使用默认个人数据目录时，新版会打开同一份数据。原来使用项目内 `storage/` 的用户可把旧存储目录的绝对路径填入新版的 `.env.local`。若使用了自定义设置，请一并保留自己的 `.env.local`。
+
+## 开发启动与源码打包
+
+在 Windows PowerShell 中可用 `npm.cmd` 代替 `npm`。
+
+```powershell
+npm ci
+npm run seed   # 可选，仅在空项目库导入示例
+npm run dev
+```
+
+开发模式默认使用项目里的 `storage/`，数据目录也可通过 `UNIOS_STORAGE_DIR` 指定。常规生产命令为 `npm run build` 和 `npm start`。
+
+运行 `npm run package:source` 可生成 `dist/UniOS-<版本>-source.zip` 和 SHA-256 校验文件。源码包按清单收录源码、数据库迁移、依赖锁文件和启动说明。正式开源时，由作者选择许可证并在仓库根目录添加 `LICENSE`，再通过 GitHub Releases 发布源码包。
+
+## GitHub 与模型
+
+复制 [.env.example](.env.example) 为 `.env.local`，修改后重启。
+
+- 公开仓库可直接同步。私有仓库需要配置有读取权限的 `GITHUB_TOKEN`。绑定 `owner/repo` 或 GitHub 仓库链接后可手动同步，进入项目时对超过 30 分钟未同步的仓库发起一次同步。每仓库每轮读取最新 30 条提交并补全改动文件。
+- `LLM_API_KEY` 和 `LLM_MODEL` 启用 AI 功能。兼容服务可填写 `LLM_BASE_URL`（通常以 `/v1` 结尾）。点击 AI 操作时，相应的速记或项目记录将发送给该服务。
+- `Cmd/Ctrl+K` 随时打开速记。设置页可下载完整 ZIP，其中包含 JSON、Markdown 和归档附件。
+
+## 文献、日历和复盘
+
+- 项目的「技能里程碑」用于记录要练习的能力、达成标准和任务、笔记或提交证据。标记达成后会进入成长首页和当周复盘，关联的技能也可从证据库查看。
+
+- 科研项目的「文献卡片」可选择已有的项目 PDF，或在保存卡片后上传 PDF。关联的文件可在卡片上预览或下载。
+- 「日历」显示项目截止、未完成任务到期和活动记录。点击日期查看当天明细。
+- 「周复盘」按工作区时区的周一至周日归档，同一周再次保存会更新原周报。早期按滚动日期归档的周报仍可查看。
+
+## 恢复备份
+
+在设置页选择 UniOS 导出的 ZIP，先预览项目、笔记和附件数量，再点「恢复到独立工作区」。恢复目录位于当前存储目录下的 `restored/`。页面会提供启动命令，在另一个本地端口打开恢复后的副本。ZIP 文件上限为 256 MB，解压总量上限为 768 MB。
+
+## 数据库
+
+`npm run db:generate` 从 Drizzle Schema 生成迁移。`npm run db:push` 应用已生成的迁移和 FTS5 初始化。可用 `UNIOS_STORAGE_DIR` 指向独立的数据目录。
+
+项目绑定 ID 和 GitHub SHA 共同组成提交记录的主键。同一提交可以出现在多个项目中，界面和导出保留原始 GitHub SHA。
+

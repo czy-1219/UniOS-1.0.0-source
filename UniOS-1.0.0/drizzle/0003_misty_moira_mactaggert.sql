@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `learning_goal` text;
