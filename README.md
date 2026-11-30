@@ -2,7 +2,7 @@
 
 UniOS 把个人项目、学习目标、技能证据和周复盘放在同一个本地工作区。你可以为项目设定里程碑，再把任务、笔记和 GitHub 提交关联到它，复盘时直接查看原始记录。
 
-[下载 Windows x64 便携版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.1/UniOS-1.0.1-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.1) · [完整使用说明](UniOS-1.0.0/README.md)
+[下载 Windows x64 便携版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.2/UniOS-1.0.2-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.2) · [完整使用说明](UniOS-1.0.0/README.md)
 
 ![UniOS 成长工作台，显示示例项目、技能与待办](docs/dashboard.png)
 
@@ -18,7 +18,7 @@ UniOS 把个人项目、学习目标、技能证据和周复盘放在同一个�
 
 - 用项目文件夹管理任务、实验、文献 PDF 和成果附件。
 - 给技能里程碑关联任务、笔记和 GitHub 提交，达成后纳入周复盘。
-- 用分类知识库和月历回看学习记录。
+- 从大学生涯逐级查看学年、学期、月份和每日记录。新工作区从空白开始。
 - 数据保存在本机的 SQLite 数据库和附件目录。可在设置页导出 ZIP 并恢复到独立工作区。
 
 本项目按 [MIT 许可证](LICENSE) 授权。

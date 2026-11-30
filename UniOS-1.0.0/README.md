@@ -4,7 +4,7 @@ UniOS 是本地运行的个人成长工作台，用来记录学习项目、技�
 
 ## 下载后启动
 
-Windows x64 推荐从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载 `UniOS-1.0.1-windows-x64.zip`。解压后双击 `Start-UniOS.cmd`，即可启动内置的 Node.js 和 SQLite。升级时关闭旧版，把新版解压到新目录，继续使用同一个本机数据目录。
+Windows x64 推荐从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载 `UniOS-1.0.2-windows-x64.zip`。解压后双击 `Start-UniOS.cmd`，即可启动内置的 Node.js 和 SQLite。升级时关闭旧版，把新版解压到新目录，继续使用同一个本机数据目录。
 
 ### 源码版
 
@@ -32,7 +32,6 @@ Windows x64 推荐从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-
 
 ```powershell
 npm ci
-npm run seed   # 可选，仅在空项目库导入示例
 npm run dev
 ```
 
@@ -57,7 +56,7 @@ npm run dev
 - 项目的「技能里程碑」用于记录要练习的能力、达成标准和任务、笔记或提交证据。标记达成后会进入成长首页和当周复盘，关联的技能也可从证据库查看。
 
 - 科研项目的「文献卡片」可选择已有的项目 PDF，或在保存卡片后上传 PDF。关联的文件可在卡片上预览或下载。
-- 「日历」显示项目截止、未完成任务到期和活动记录。点击日期查看当天明细。
+- 「日历」显示项目截止、未完成任务到期和活动记录。可从「大学生涯」逐级打开学年、学期、月份和当天明细。生涯默认从当前学年 9 月起算四年，可设置入学年月及 1 至 8 年学制；每学年按两个连续六个月的学期划分。设置保存在本机工作区，并随备份导出和恢复。
 - 「周复盘」按工作区时区的周一至周日归档，同一周再次保存会更新原周报。早期按滚动日期归档的周报仍可查看。
 
 ## 恢复备份

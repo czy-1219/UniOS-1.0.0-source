@@ -1,10 +1,13 @@
 import Link from "next/link";
+import {eq} from "drizzle-orm";
+import {defaultPlan,validPlan} from "@/lib/study-calendar";
+import {StudyOverview} from "@/components/study-overview";
 import { db } from "@/db";
-import { artifacts, experiments, githubCommits, projectLogs, projects, tasks } from "@/db/schema";
+import { artifacts, experiments, githubCommits, projectLogs, projects, tasks, skillMilestones, studyPlans } from "@/db/schema";
 import { dateKey, shiftDate, sortStamp, validDate } from "@/lib/utils";
 import { Heading,PanelHeading } from "@/components/workbench";
 
-const tones = { "项目截止":"purple","任务到期":"blue","项目日志":"green","实验记录":"green","成果归档":"green","代码提交":"green" };
+const tones = { "项目截止":"purple","任务到期":"blue","项目日志":"green","实验记录":"green","成果归档":"green","代码提交":"green","完成任务":"blue","技能达成":"purple" };
 type CalendarEvent = {day:string;title:string;projectId:string;kind:keyof typeof tones;tab:string};
 const weekdayLabels = ["周一","周二","周三","周四","周五","周六","周日"];
 function monthLabel(day:string) {
@@ -16,9 +19,12 @@ function activityDate(value:string) {
   return Number.isFinite(stamp) ? dateKey(new Date(stamp)) : "";
 }
 
-export default async function Calendar({searchParams}:{searchParams:Promise<{month?:string;day?:string}>}) {
+export default async function Calendar({searchParams}:{searchParams:Promise<{month?:string;day?:string;view?:string}>}) {
   const query = await searchParams;
   const today = dateKey();
+  const view = query.view==="career" || query.view==="year" || query.view==="term" ? query.view : "month";
+  const saved=db.select().from(studyPlans).where(eq(studyPlans.id,1)).get();
+  const plan=saved && validPlan(saved.start,saved.years) ? saved : defaultPlan(today);
   const requestedMonth = typeof query.month === "string" ? query.month+"-01" : null;
   const first = validDate(requestedMonth) && requestedMonth >= "1901-01-01" && requestedMonth <= "9998-12-01" ? requestedMonth : today.slice(0,7)+"-01";
   const month = first.slice(0,7);
@@ -33,7 +39,11 @@ export default async function Calendar({searchParams}:{searchParams:Promise<{mon
   const titles = new Map(allProjects.map(project=>[project.id,project.title]));
   const events:CalendarEvent[] = [];
   for (const project of allProjects) if (project.deadline && project.status!=="archived") events.push({day:project.deadline,title:project.title,projectId:project.id,kind:"项目截止",tab:"timeline"});
-  for (const task of db.select().from(tasks).all()) if (task.dueDate && task.status!=="done") events.push({day:task.dueDate,title:task.title,projectId:task.projectId,kind:"任务到期",tab:"tasks"});
+  for (const task of db.select().from(tasks).all()) {
+    if (task.status==="done" && task.completedAt) events.push({day:activityDate(task.completedAt),title:task.title,projectId:task.projectId,kind:"完成任务",tab:"tasks"});
+    else if (task.status!=="done" && task.dueDate) events.push({day:task.dueDate,title:task.title,projectId:task.projectId,kind:"任务到期",tab:"tasks"});
+  }
+  for (const item of db.select().from(skillMilestones).all()) if (item.achievedAt) events.push({day:activityDate(item.achievedAt),title:item.title,projectId:item.projectId,kind:"技能达成",tab:"milestones"});
   for (const log of db.select().from(projectLogs).all()) events.push({day:activityDate(log.createdAt),title:log.title,projectId:log.projectId,kind:"项目日志",tab:"timeline"});
   for (const item of db.select().from(experiments).all()) events.push({day:activityDate(item.createdAt),title:item.name,projectId:item.projectId,kind:"实验记录",tab:"experiments"});
   for (const item of db.select().from(artifacts).all()) events.push({day:activityDate(item.createdAt),title:item.title,projectId:item.projectId,kind:"成果归档",tab:"artifacts"});
@@ -48,6 +58,8 @@ export default async function Calendar({searchParams}:{searchParams:Promise<{mon
   const agenda = byDay.get(selected) ?? [];
   return <>
     <Heading title="日历" description="按日期查看项目截止、待办到期和项目活动。"/>
+    <nav className="tabs" aria-label="日历范围">{Object.entries({month:"月历",term:"学期",year:"学年",career:"大学生涯"}).map(([key,label])=><Link key={key} href={"/calendar?view="+key+"&month="+month} aria-current={key===view ? "page" : undefined}>{label}</Link>)}</nav>
+    {view!=="month" ? <StudyOverview plan={plan} view={view} month={month} today={today} events={events}/> : <>
     <section className="card flow" aria-labelledby="calendar-month">
       <PanelHeading id="calendar-month" title={monthLabel(first)} action={<nav className="tabs" aria-label="日历月份">{first>"1901-01-01" && <Link href={"?month="+previous}>上个月</Link>}<Link href="/calendar">今天</Link>{first<"9998-12-01" && <Link href={"?month="+following}>下个月</Link>}</nav>}/>
       <div className="calendar-grid">{weekdayLabels.map(label=><span className="calendar-weekday subtle" key={label}>{label}</span>)}
@@ -67,6 +79,6 @@ export default async function Calendar({searchParams}:{searchParams:Promise<{mon
     <section className="card flow"><PanelHeading title={selected}/>
       {agenda.map((item,index)=><div className="record-row" key={index}><span className={"badge "+tones[item.kind]}>{item.kind}</span><div><strong><Link href={"/projects/"+item.projectId+"?tab="+item.tab}>{item.title}</Link></strong><small>{titles.get(item.projectId)}</small></div></div>)}
       {!agenda.length && <p className="subtle">当天暂无日程或项目活动。</p>}
-    </section>
+    </section></>}
   </>;
 }

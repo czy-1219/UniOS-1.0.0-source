@@ -1,6 +1,6 @@
 {
   "name": "unios",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "本地运行的个人成长、项目与知识工作台",
   "private": true,
   "engines": {
@@ -14,7 +14,6 @@
     "test": "node --import tsx --test tests/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:push": "tsx src/db/migrate.ts",
-    "seed": "tsx src/db/seed.ts",
     "personal": "node scripts/personal.mjs",
     "package:source": "node scripts/package-release.mjs",
     "package:windows": "node scripts/package-windows.mjs"

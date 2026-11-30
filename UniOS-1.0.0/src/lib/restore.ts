@@ -10,6 +10,7 @@ import { backupLimits,BackupError,checkBackupLimit } from "./backup-limits";
 
 const restoreRoot = path.join(storageRoot,"restored");
 const tables = {
+  studyPlans:s.studyPlans,
   projects:s.projects, githubRepos:s.githubRepos, githubCommits:s.githubCommits,
   tasks:s.tasks, logs:s.projectLogs, experiments:s.experiments, artifacts:s.artifacts,
   skills:s.skills, projectSkills:s.projectSkills, notes:s.knowledgeNotes,
@@ -50,11 +51,11 @@ async function inspectBackup(zip:ZipFile) {
   checkBackupLimit("manifest",manifest.uncompressedSize);
   try { data = JSON.parse((await readEntry(zip,manifest,backupLimits.manifest)).toString("utf8")); }
   catch (error) { if (error instanceof BackupError) throw error; invalid("无法读取备份的数据清单。"); }
-  if (!isRecord(data) || (data.formatVersion!==1 && data.formatVersion!==2 && data.formatVersion!==3 && data.formatVersion!==4)) invalid("备份版本不受支持。");
+  if (!isRecord(data) || (data.formatVersion!==1 && data.formatVersion!==2 && data.formatVersion!==3 && data.formatVersion!==4 && data.formatVersion!==5)) invalid("备份版本不受支持。");
 
   const records = new Map<TableKey,{columns:string[];rows:(string|number|null)[][]}>();
   for (const key of tableKeys) {
-    const absentInOlderFormat = (key==="milestones" && data.formatVersion<3) || (key==="noteEdits" && data.formatVersion<4);
+    const absentInOlderFormat = (key==="milestones" && data.formatVersion<3) || (key==="noteEdits" && data.formatVersion<4) || (key==="studyPlans" && data.formatVersion<5);
     const rows = absentInOlderFormat && !Object.hasOwn(data,key) ? [] : data[key];
     if (!Array.isArray(rows) || rows.some(row=>!isRecord(row))) invalid("备份缺少有效数据表："+key);
     const columns = Object.entries(getTableColumns(tables[key]));

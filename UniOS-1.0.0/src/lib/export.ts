@@ -16,6 +16,7 @@ export async function exportArchive() {
     projectSkills:db.select().from(s.projectSkills).all(), notes:db.select().from(s.knowledgeNotes).all(),
     knowledgeNoteSkills:db.select().from(s.knowledgeNoteSkills).all(), inbox:db.select().from(s.inboxItems).all(),
     reviews:db.select().from(s.weeklyReviews).all(),
+    studyPlans:db.select().from(s.studyPlans).all(),
     noteEdits:db.select().from(s.noteEdits).all(),
     milestones:db.select().from(s.skillMilestones).all(),
   }))();
@@ -32,7 +33,7 @@ export async function exportArchive() {
     reserve(Buffer.byteLength(content));
     zip.file(name,content,{createFolders:false});
   }
-  const manifest = JSON.stringify({formatVersion:4,exportedAt:new Date().toISOString(),...data},null,2);
+  const manifest = JSON.stringify({formatVersion:5,exportedAt:new Date().toISOString(),...data},null,2);
   checkBackupLimit("manifest",Buffer.byteLength(manifest));
   addText("data.json",manifest);
   for (const project of data.projects) {

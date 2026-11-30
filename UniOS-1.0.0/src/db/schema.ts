@@ -1,6 +1,12 @@
 import { sqliteTable, text, integer, primaryKey } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 
+export const studyPlans = sqliteTable("study_plans", {
+  id: integer("id").primaryKey(),
+  start: text("start_month").notNull(),
+  years: integer("years").notNull(),
+});
+
 // 1. 项目主表（统一承载通用开发/竞赛项目与科研课题）
 export const projects = sqliteTable("projects", {
   id: text("id").primaryKey(), // crypto.randomUUID()

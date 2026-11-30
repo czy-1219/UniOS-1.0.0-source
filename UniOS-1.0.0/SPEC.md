@@ -49,7 +49,6 @@ unios/
     │   ├── index.ts                # better-sqlite3 连接与 Drizzle 实例（开启 foreign_keys）
     │   ├── schema.ts               # 完整数据表定义
     │   ├── fts.ts                  # knowledge_notes FTS5 虚拟表初始化与全文检索封装
-    │   └── seed.ts                 # 示例种子数据（1个开发项目 + 1个科研项目）
     ├── lib/
     │   ├── github.ts               # GitHub 增量拉取（repos / commits + changed files）
     │   ├── ai.ts                   # 3个结构化 AI 能力（速记解析、周复盘、项目转简历）
@@ -354,7 +353,6 @@ export const weeklyReviews = sqliteTable("weekly_reviews", {
 > 请阅读根目录的 `SPEC.md`，先完成 **Phase 1**：
 > 1. 初始化 Next.js 15 (App Router) + TypeScript + Tailwind CSS + shadcn/ui（暗色/极简学术风格）+ `better-sqlite3` + Drizzle ORM。
 > 2. 按 `SPEC.md` 第 4 节完整创建 `src/db/schema.ts`、`src/db/index.ts`（开启 SQLite `PRAGMA foreign_keys = ON`）和 `src/db/fts.ts`（创建 FTS5 虚拟表），并配置 `drizzle.config.ts` 和推送建表脚本。
-> 3. 编写 `src/db/seed.ts`，插入 1 个通用开发项目、1 个科研项目（含 3 条带指标的实验记录）、若干任务、技能和知识笔记，方便启动验收。
 > 4. 实现左侧固定导航栏（Dashboard、Projects、Knowledge、Skills、Inbox、Weekly Review、Settings）以及 `/` 首页 Dashboard：展示项目脉搏统计（正常推进 / 停滞预警 / 待归档）、进行中项目卡片和近期未完成任务。
 > 5. 确保 `npm run build` 和 `npm run dev` 无报错。
 > 

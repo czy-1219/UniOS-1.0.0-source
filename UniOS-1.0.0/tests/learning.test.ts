@@ -13,6 +13,7 @@ test("review keeps an earlier edit week and restored tasks retain capture detail
   const {restoreBackup}=await import("../src/lib/restore");
   t.after(()=>sqlite.close());
   sqlite.exec(`
+    INSERT INTO study_plans (id,start_month,years) VALUES (1,'2023-09',5);
     INSERT INTO projects (id,title,created_at) VALUES ('project','组会','2024-01-01T00:00:00Z');
     INSERT INTO knowledge_notes (id,project_id,title,content_md,created_at,updated_at)
       VALUES ('paper','project','读论文','读书笔记','2024-01-02T12:00:00Z','2024-01-10T12:00:00Z');
@@ -27,6 +28,7 @@ test("review keeps an earlier edit week and restored tasks retain capture detail
   const copy=openWorkspace(result.directory);
   try {
     assert.deepEqual(copy.prepare("SELECT description FROM tasks WHERE id='task'").get(),{description:"使用同一测试集"});
+    assert.deepEqual(copy.prepare("SELECT start_month,years FROM study_plans").get(),{start_month:"2023-09",years:5});
     assert.equal(copy.prepare("SELECT count(*) FROM note_edits").pluck().get(),1);
     copy.prepare("DELETE FROM tasks WHERE id='task'").run();
     assert.equal(copy.prepare("SELECT converted_task_id FROM inbox_items").pluck().get(),null);
@@ -36,6 +38,7 @@ test("review keeps an earlier edit week and restored tasks retain capture detail
   const legacy=JSON.parse(await zip.file("data.json")!.async("string"));
   legacy.formatVersion=3;
   delete legacy.noteEdits;
+  delete legacy.studyPlans;
   delete legacy.tasks[0].description;
   delete legacy.inbox[0].convertedTaskId;
   zip.file("data.json",JSON.stringify(legacy));

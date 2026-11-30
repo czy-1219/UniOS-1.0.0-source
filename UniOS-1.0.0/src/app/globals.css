@@ -175,3 +175,6 @@ tr.baseline td {background:var(--blue-soft)}
 @media(max-width:710px) {.main-nav{flex-wrap:wrap}.project-nav-body{order:1;flex:0 0 100%;max-height:220px;overflow:auto;border-top:1px solid var(--line)}.tree-toggle{width:25px;height:34px}.project-folder>summary{padding:11px 9px;gap:8px}.project-folder-content{padding:12px}}
 @media(prefers-reduced-motion:reduce) {*{transition:none!important;animation:none!important}}
 
+
+.study-periods {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.study-period:hover,.study-period[aria-current] {border-color:var(--blue)}
