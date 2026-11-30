@@ -64,6 +64,7 @@ export const tasks = sqliteTable("tasks", {
   priority: text("priority", { enum: ["low", "medium", "high"] })
     .notNull()
     .default("medium"),
+  description: text("description"),
   section: text("section"), // 科研写作模式下可用作章节标签，如 "Intro" / "Experiments" / "Results"
   dueDate: text("due_date"),
   completedAt: text("completed_at"),
@@ -181,6 +182,11 @@ export const knowledgeNoteSkills = sqliteTable(
 );
 
 // 12. 全局碎片收件箱
+export const noteEdits = sqliteTable("note_edits", {
+  noteId: text("note_id").notNull().references(()=>knowledgeNotes.id, {onDelete:"cascade"}),
+  editedAt: text("edited_at").notNull(),
+}, table=>[primaryKey({columns:[table.editedAt,table.noteId]})]);
+
 export const inboxItems = sqliteTable("inbox_items", {
   id: text("id").primaryKey(),
   content: text("content").notNull(),
@@ -191,6 +197,7 @@ export const inboxItems = sqliteTable("inbox_items", {
   status: text("status", { enum: ["unprocessed", "processed", "archived"] })
     .notNull()
     .default("unprocessed"),
+  convertedTaskId: text("converted_task_id").references(() => tasks.id, {onDelete:"set null"}),
   suggestedProjectId: text("suggested_project_id").references(() => projects.id, {
     onDelete: "set null",
   }),

@@ -18,6 +18,7 @@ export function TaskPanel({projectId, items, writing=false}: {projectId:string;i
       {writing && <><div className="inline between"><h3>{section || "未分章"}</h3><small className="subtle">已完成 {done}/{group.length}</small></div><div className="progress" role="progressbar" aria-label={(section || "未分章")+"写作进度"} aria-valuemin={0} aria-valuemax={group.length} aria-valuenow={done}><span style={{width:done/group.length*100+"%"}}/></div></>}
       {group.map(task => <article key={task.id}>
       <TaskRow task={task}/>
+      {task.description && <p className="subtle whitespace-pre-wrap break-words">{task.description}</p>}
       <details><summary>编辑 · {taskStatuses[task.status]}</summary><TaskForm projectId={projectId} task={task}/><form className="mt-2" action={deleteTask.bind(null,task.id)}><button className="button secondary">删除任务</button></form></details>
     </article>)}{!group.length && <p className="empty">暂无任务。</p>}</div>})}
     {writing && !sections.length && <div className="card empty">添加写作任务时填写章节，即可按章节追踪。</div>}
@@ -26,6 +27,7 @@ export function TaskPanel({projectId, items, writing=false}: {projectId:string;i
 function TaskForm({projectId,task}: {projectId:string;task?:typeof tasks.$inferSelect}) {
   return <form className="flow" action={saveTask.bind(null,projectId,task?.id ?? null)}>
     <div className="fields"><Field label="任务名称" full><input name="title" required defaultValue={task?.title}/></Field>
+      <Field label="任务说明" full><textarea name="description" rows={2} defaultValue={task?.description ?? ""}/></Field>
       <Field label="状态"><select name="status" defaultValue={task?.status ?? "todo"}><Options values={taskStatuses}/></select></Field>
       <Field label="优先级"><select name="priority" defaultValue={task?.priority ?? "medium"}><Options values={priorities}/></select></Field>
       <Field label="截止日期"><input type="date" name="dueDate" defaultValue={task?.dueDate ?? ""}/></Field>

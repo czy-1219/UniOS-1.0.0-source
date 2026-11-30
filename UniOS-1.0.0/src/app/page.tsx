@@ -9,7 +9,7 @@ import { milestoneHref } from "@/lib/project-views";
 
 const projectFilters = [
   {value:"",label:"全部"},
-  {value:"general",label:"开发"},
+  {value:"general",label:"通用"},
   {value:"research",label:"科研"},
 ] as const;
 
@@ -66,7 +66,14 @@ export default async function Dashboard({searchParams}: {searchParams:Promise<{t
         <section className="flow" aria-labelledby="growth-skills"><PanelHeading id="growth-skills" title="项目中的技能" action={<Link className="text-link" href="/skills">技能证据库 <ArrowRight size={15}/></Link>}/>
           <div className="card">{learningSkills.slice(0,6).map(skill=><Link className="record-row" href={"/skills?"+new URLSearchParams({skill:skill.id,category:skill.category})} key={skill.id}><div><strong>{skill.name}</strong></div><span className="badge blue">{levels[skill.level]}</span></Link>)}{!learningSkills.length && <p className="empty">为项目关联一项想练习的技能。</p>}</div>
         </section>
-        <section className="flow" aria-labelledby="upcoming-tasks"><PanelHeading id="upcoming-tasks" title="近期任务" action={<span className="badge blue">{dueCount} 项今日到期或逾期</span>}/><div className="card">{upcoming.slice(0,7).map(task => <TaskRow key={task.id} task={task} today={today} projectTitle={titles.get(task.projectId)}/>)}{!upcoming.length && <p className="empty">暂无未完成任务。</p>}</div></section>
+        <section className="flow" aria-labelledby="upcoming-tasks">
+          <PanelHeading id="upcoming-tasks" title="近期任务" action={<Link className="text-link" href="/tasks">查看全部 <ArrowRight size={15}/></Link>}/>
+          <div className="card">
+            <span className="badge blue">{dueCount} 项今日到期或逾期</span>
+            {upcoming.slice(0,7).map(task => <TaskRow key={task.id} task={task} today={today} projectTitle={titles.get(task.projectId)}/>)}
+            {!upcoming.length && <p className="empty">暂无未完成任务。</p>}
+          </div>
+        </section>
         <section className="flow"><PanelHeading title="近期学习记录" action={<Link className="text-link" href="/knowledge">知识库 <ArrowRight size={15}/></Link>}/><div className="card">{evidence.map(item=><Link className="record-row" href={item.href} key={item.kind+item.id}><span className="tile-icon purple">{item.kind==="笔记" ? <BookOpen size={16}/> : item.kind==="里程碑" ? <Flag size={16}/> : <Paperclip size={16}/>}</span><div><strong>{item.title}</strong><small>{titles.get(item.projectId)} · {dateLabel(item.at)}</small></div><span className="badge">{item.kind}</span></Link>)}{!evidence.length && <p className="empty">项目笔记、成果和已达成的技能里程碑会出现在这里。</p>}</div></section>
       </div>
     </div>

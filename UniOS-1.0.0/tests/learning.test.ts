@@ -1,0 +1,48 @@
+import assert from "node:assert/strict";
+import {mkdtempSync} from "node:fs";
+import {tmpdir} from "node:os";
+import path from "node:path";
+import {test} from "node:test";
+import JSZip from "jszip";
+
+test("review keeps an earlier edit week and restored tasks retain capture details",async t=>{
+  process.env.UNIOS_STORAGE_DIR=mkdtempSync(path.join(tmpdir(),"unios-learning-test-"));
+  const {sqlite,openWorkspace}=await import("../src/db");
+  const {collectReview,reviewPeriod}=await import("../src/lib/review");
+  const {exportArchive}=await import("../src/lib/export");
+  const {restoreBackup}=await import("../src/lib/restore");
+  t.after(()=>sqlite.close());
+  sqlite.exec(`
+    INSERT INTO projects (id,title,created_at) VALUES ('project','组会','2024-01-01T00:00:00Z');
+    INSERT INTO knowledge_notes (id,project_id,title,content_md,created_at,updated_at)
+      VALUES ('paper','project','读论文','读书笔记','2024-01-02T12:00:00Z','2024-01-10T12:00:00Z');
+    UPDATE knowledge_notes SET updated_at='2024-01-17T12:00:00Z' WHERE id='paper';
+    INSERT INTO tasks (id,project_id,title,description) VALUES ('task','project','做对照','使用同一测试集');
+    INSERT INTO inbox_items (id,content,converted_task_id) VALUES ('capture','做对照','task');
+  `);
+  assert.deepEqual(collectReview(reviewPeriod("2024-01-10")).notes.map(note=>note.title),["读论文"]);
+  const bytes=Buffer.from(await exportArchive());
+  const result=await restoreBackup(bytes,true);
+  assert.ok(result.directory);
+  const copy=openWorkspace(result.directory);
+  try {
+    assert.deepEqual(copy.prepare("SELECT description FROM tasks WHERE id='task'").get(),{description:"使用同一测试集"});
+    assert.equal(copy.prepare("SELECT count(*) FROM note_edits").pluck().get(),1);
+    copy.prepare("DELETE FROM tasks WHERE id='task'").run();
+    assert.equal(copy.prepare("SELECT converted_task_id FROM inbox_items").pluck().get(),null);
+  } finally {copy.close();}
+
+  const zip=await JSZip.loadAsync(bytes);
+  const legacy=JSON.parse(await zip.file("data.json")!.async("string"));
+  legacy.formatVersion=3;
+  delete legacy.noteEdits;
+  delete legacy.tasks[0].description;
+  delete legacy.inbox[0].convertedTaskId;
+  zip.file("data.json",JSON.stringify(legacy));
+  const older=await restoreBackup(await zip.generateAsync({type:"nodebuffer"}),true);
+  assert.ok(older.directory);
+  const restored=openWorkspace(older.directory);
+  try {
+    assert.equal(restored.prepare("SELECT last_activity_at FROM projects").pluck().get(),"2024-01-17T12:00:00Z");
+  } finally {restored.close();}
+});

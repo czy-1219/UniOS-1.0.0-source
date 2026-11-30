@@ -3,11 +3,13 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { readMigrationFiles } from "drizzle-orm/migrator";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import * as schema from "./schema";
 import { initializeFts } from "./fts";
 
 export const storageRoot = path.resolve(process.env.UNIOS_STORAGE_DIR || "storage");
+export const draftWorkspace = createHash("sha256").update(storageRoot).digest("hex");
 export const artifactRoot = path.join(storageRoot, "artifacts");
 const building = process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD;
 if (!building) mkdirSync(artifactRoot, { recursive: true });

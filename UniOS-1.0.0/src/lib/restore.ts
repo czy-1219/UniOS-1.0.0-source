@@ -13,7 +13,7 @@ const tables = {
   projects:s.projects, githubRepos:s.githubRepos, githubCommits:s.githubCommits,
   tasks:s.tasks, logs:s.projectLogs, experiments:s.experiments, artifacts:s.artifacts,
   skills:s.skills, projectSkills:s.projectSkills, notes:s.knowledgeNotes,
-  knowledgeNoteSkills:s.knowledgeNoteSkills, inbox:s.inboxItems, reviews:s.weeklyReviews, milestones:s.skillMilestones,
+  knowledgeNoteSkills:s.knowledgeNoteSkills, inbox:s.inboxItems, noteEdits:s.noteEdits, reviews:s.weeklyReviews, milestones:s.skillMilestones,
 };
 type TableKey = keyof typeof tables;
 type Row = Record<string,unknown>;
@@ -50,11 +50,12 @@ async function inspectBackup(zip:ZipFile) {
   checkBackupLimit("manifest",manifest.uncompressedSize);
   try { data = JSON.parse((await readEntry(zip,manifest,backupLimits.manifest)).toString("utf8")); }
   catch (error) { if (error instanceof BackupError) throw error; invalid("无法读取备份的数据清单。"); }
-  if (!isRecord(data) || (data.formatVersion!==1 && data.formatVersion!==2 && data.formatVersion!==3)) invalid("备份版本不受支持。");
+  if (!isRecord(data) || (data.formatVersion!==1 && data.formatVersion!==2 && data.formatVersion!==3 && data.formatVersion!==4)) invalid("备份版本不受支持。");
 
   const records = new Map<TableKey,{columns:string[];rows:(string|number|null)[][]}>();
   for (const key of tableKeys) {
-    const rows = key==="milestones" && data.formatVersion<3 && !Object.hasOwn(data,key) ? [] : data[key];
+    const absentInOlderFormat = (key==="milestones" && data.formatVersion<3) || (key==="noteEdits" && data.formatVersion<4);
+    const rows = absentInOlderFormat && !Object.hasOwn(data,key) ? [] : data[key];
     if (!Array.isArray(rows) || rows.some(row=>!isRecord(row))) invalid("备份缺少有效数据表："+key);
     const columns = Object.entries(getTableColumns(tables[key]));
     const values = rows.map((row:Row) => columns.map(([property,column]) => {
@@ -108,6 +109,10 @@ export async function restoreBackup(bytes:Buffer,commit:boolean) {
             const statement = sqlite.prepare('INSERT INTO "'+getTableName(tables[key])+'" ("'+columns.join('","')+'") VALUES ('+columns.map(()=>"?").join(",")+")");
             for (const row of rows) statement.run(...row);
           }
+          sqlite.exec(`UPDATE projects SET last_activity_at = (
+            SELECT MAX(n.updated_at) FROM knowledge_notes n WHERE n.project_id = projects.id
+          ) WHERE EXISTS (SELECT 1 FROM knowledge_notes n WHERE n.project_id = projects.id
+            AND julianday(n.updated_at) > julianday(COALESCE(projects.last_activity_at, projects.created_at)))`);
           const brokenReferences = sqlite.pragma("foreign_key_check") as unknown[];
           if (brokenReferences.length) invalid("备份包含失效的数据关联。");
         }).immediate();

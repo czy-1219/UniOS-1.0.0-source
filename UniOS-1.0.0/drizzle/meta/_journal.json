@@ -36,6 +36,20 @@
       "when": 1795879532394,
       "tag": "0004_modern_vulture",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796051487497,
+      "tag": "0005_learning_activity",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796051746272,
+      "tag": "0006_note_edits",
+      "breakpoints": true
     }
   ]
 }

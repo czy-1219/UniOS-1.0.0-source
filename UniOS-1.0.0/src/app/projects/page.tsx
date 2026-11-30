@@ -12,7 +12,7 @@ import { FormDialog } from "@/components/form-dialog";
 import { ProjectFolder } from "@/components/project-folder";
 
 const filterGroups = [
-  { key:"type", label:"项目类型", options:[["","全部"],["general","开发项目"],["research","科研课题"]] },
+  { key:"type", label:"项目类型", options:[["","全部"],["general","通用项目"],["research","科研课题"]] },
   { key:"pulse", label:"项目脉搏", options:[["","全部"],["healthy","正常推进"],["stalled","停滞预警"],["ready_to_archive","待归档"]] },
 ] as const;
 

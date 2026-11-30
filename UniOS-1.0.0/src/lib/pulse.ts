@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { projects, tasks, projectLogs, experiments, githubCommits, artifacts, skillMilestones } from "@/db/schema";
+import { projects, tasks, projectLogs, experiments, githubCommits, artifacts, skillMilestones, knowledgeNotes } from "@/db/schema";
 import { sortStamp } from "./utils";
 
 export const pulseLabels = { healthy: "正常推进", stalled: "停滞预警", ready_to_archive: "待归档", inactive: "非进行中" };
@@ -8,6 +8,7 @@ export function projectActivity(id: string) {
   const project = db.select().from(projects).where(eq(projects.id, id)).get();
   if (!project) return null;
   const dates = [
+    ...db.select({ at: knowledgeNotes.updatedAt }).from(knowledgeNotes).where(eq(knowledgeNotes.projectId, id)).all(),
     ...db.select({ at: githubCommits.committedAt }).from(githubCommits).where(eq(githubCommits.projectId, id)).all(),
     ...db.select({ at: projectLogs.createdAt }).from(projectLogs).where(eq(projectLogs.projectId, id)).all(),
     ...db.select({ at: experiments.createdAt }).from(experiments).where(eq(experiments.projectId, id)).all(),

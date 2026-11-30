@@ -3,7 +3,7 @@
 import { Suspense,useEffect,useRef,useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Archive, ArrowUpRight, Blocks, BookOpen, CalendarDays, Command, FolderKanban, Inbox, LayoutGrid, Moon, Plus, Settings, Sun, X } from "lucide-react";
+import { Activity, Archive, ArrowUpRight, Blocks, BookOpen, CalendarDays, Command, FolderKanban, Inbox, LayoutGrid, ListTodo, Moon, Plus, Settings, Sun, X } from "lucide-react";
 import { saveInbox } from "@/actions/mutations";
 import { RequestButton } from "@/components/request-button";
 import { ProjectTree,type ProjectTreeItem } from "@/components/project-tree";
@@ -11,7 +11,7 @@ import { CategoryTree } from "@/components/category-tree";
 import { noteTypes,skillCategories } from "@/lib/utils";
 
 const navigation = [
-  ["/", "成长首页", LayoutGrid], ["/projects", "项目", FolderKanban], ["/skills", "技能", Blocks], ["/knowledge", "知识库", BookOpen],
+  ["/", "成长首页", LayoutGrid], ["/projects", "项目", FolderKanban], ["/tasks", "待办", ListTodo], ["/skills", "技能", Blocks], ["/knowledge", "知识库", BookOpen],
   ["/inbox", "收件箱", Inbox], ["/calendar", "日历", CalendarDays], ["/review", "周复盘", Archive], ["/settings", "设置", Settings],
 ] as const;
 
@@ -68,7 +68,7 @@ export function Shell({ children, inboxCount, projects }: {children:React.ReactN
         event.preventDefault();
         if (!draft.trim()) return;
         setPending(true); setError("");
-        try { await saveInbox(draft,suggestion?.projectId); setDraft(""); setSuggestion(undefined); dialog.current?.close(); router.refresh(); }
+        try { await saveInbox(draft,projects.find(project=>pathname==="/projects/"+project.id)?.id ?? suggestion?.projectId); setDraft(""); setSuggestion(undefined); dialog.current?.close(); router.refresh(); }
         catch { setError("保存失败，请重试。"); }
         finally { setPending(false); }
       }}>

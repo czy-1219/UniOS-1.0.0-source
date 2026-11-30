@@ -7,7 +7,8 @@ import { parse } from "csv-parse/sync";
 import { db, sqlite } from "@/db";
 import * as s from "@/db/schema";
 import { refreshActivity } from "@/lib/pulse";
-import { webUrl } from "@/lib/utils";
+import { createHash } from "node:crypto";
+import { validDate,webUrl } from "@/lib/utils";
 
 const id = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -51,6 +52,9 @@ export async function saveProject(projectId:string | null, form:FormData) {
   sqlite.transaction(() => {
     if (projectId) db.update(s.projects).set(data).where(eq(s.projects.id,projectId)).run();
     else db.insert(s.projects).values({...data,id:key,createdAt:now()}).run();
+    if (!projectId && value(form,"milestoneTitle")) {
+      db.insert(s.skillMilestones).values({id:id(),projectId:key,title:value(form,"milestoneTitle").slice(0,160),criteria:value(form,"criteria").slice(0,1200)}).run();
+    }
     db.delete(s.projectSkills).where(eq(s.projectSkills.projectId,key)).run();
     const selected = new Set(form.getAll("skill").map(String));
     for (const name of newSkills) {
@@ -61,14 +65,14 @@ export async function saveProject(projectId:string | null, form:FormData) {
     for (const skillId of selected) db.insert(s.projectSkills).values({projectId:key,skillId}).run();
   }).immediate();
   updateViews();
-  if (!projectId) redirect("/projects/"+key);
+  if (!projectId) redirect("/projects/"+key+(data.type==="research" ? "?tab=papers" : "?tab=tasks"));
 }
 export async function saveTask(projectId:string, taskId:string | null, form:FormData) {
   project(projectId);
   const status = choice(form,"status",["todo","in_progress","done"] as const);
   sqlite.transaction(() => {
     const previous = taskId ? db.select().from(s.tasks).where(and(eq(s.tasks.id,taskId),eq(s.tasks.projectId,projectId))).get() : undefined;
-    const data = {title:required(form,"title"), status, priority:choice(form,"priority",["low","medium","high"] as const), section:value(form,"section"), dueDate:value(form,"dueDate") || null, completedAt:status === "done" ? previous?.completedAt ?? now() : null};
+    const data = {title:required(form,"title"), description:form.has("description") ? value(form,"description") || null : previous?.description, status, priority:choice(form,"priority",["low","medium","high"] as const), section:value(form,"section"), dueDate:value(form,"dueDate") || null, completedAt:status === "done" ? previous?.completedAt ?? now() : null};
     if (previous) db.update(s.tasks).set(data).where(eq(s.tasks.id,previous.id)).run();
     else if (!taskId) db.insert(s.tasks).values({...data,id:id(),projectId,createdAt:now()}).run();
     refreshActivity(projectId);
@@ -183,11 +187,16 @@ export async function savePaper(projectId:string, noteId:string | null, form:For
   const pdf = pdfArtifactId ? db.select().from(s.artifacts).where(and(eq(s.artifacts.id,pdfArtifactId),eq(s.artifacts.projectId,projectId))).get() : null;
   if (pdfArtifactId && !pdf?.filePath?.toLowerCase().endsWith(".pdf")) throw new Error("请选择当前项目的 PDF。");
   const data = {title:required(form,"title"),sourceUrl:url(form,"url"),contentMd:value(form,"content"),pdfArtifactId,updatedAt:now()};
-  if (noteId) {
-    db.update(s.knowledgeNotes).set(data).where(and(eq(s.knowledgeNotes.id,noteId),eq(s.knowledgeNotes.projectId,projectId),eq(s.knowledgeNotes.type,"paper"))).run();
-  } else {
-    db.insert(s.knowledgeNotes).values({...data,id:id(),projectId,type:"paper",createdAt:now()}).run();
-  }
+  sqlite.transaction(() => {
+    if (noteId) {
+      const old = db.select().from(s.knowledgeNotes).where(eq(s.knowledgeNotes.id,noteId)).get();
+      if (old?.title===data.title && old.contentMd===data.contentMd && old.sourceUrl===data.sourceUrl && old.pdfArtifactId===pdfArtifactId) return;
+      db.update(s.knowledgeNotes).set(data).where(and(eq(s.knowledgeNotes.id,noteId),eq(s.knowledgeNotes.projectId,projectId),eq(s.knowledgeNotes.type,"paper"))).run();
+    } else {
+      db.insert(s.knowledgeNotes).values({...data,id:id(),projectId,type:"paper",createdAt:now()}).run();
+    }
+    refreshActivity(projectId);
+  }).immediate();
   updateViews();
 }
 export async function saveNote(noteId:string | null, form:FormData) {
@@ -199,17 +208,23 @@ export async function saveNote(noteId:string | null, form:FormData) {
     if (noteId) {
       const previous = db.select().from(s.knowledgeNotes).where(eq(s.knowledgeNotes.id,noteId)).get();
       const pdfArtifactId = data.type === "paper" && data.projectId === previous?.projectId ? previous.pdfArtifactId : null;
-      db.update(s.knowledgeNotes).set({...data,pdfArtifactId}).where(eq(s.knowledgeNotes.id,noteId)).run();
+      const unchanged = previous && previous.title===data.title && previous.contentMd===data.contentMd && previous.projectId===projectId && previous.type===data.type && previous.sourceUrl===data.sourceUrl;
+      db.update(s.knowledgeNotes).set({...data,pdfArtifactId,updatedAt:unchanged ? previous.updatedAt : data.updatedAt}).where(eq(s.knowledgeNotes.id,noteId)).run();
+      if (previous?.projectId && previous.projectId!==projectId) refreshActivity(previous.projectId);
     }
     else db.insert(s.knowledgeNotes).values({...data,id:key,createdAt:now()}).run();
+    if (projectId) refreshActivity(projectId);
     db.delete(s.knowledgeNoteSkills).where(eq(s.knowledgeNoteSkills.noteId,key)).run();
     for (const skillId of new Set(form.getAll("skill").map(String))) db.insert(s.knowledgeNoteSkills).values({noteId:key,skillId}).run();
   })();
   updateViews();
-  if (!noteId) redirect("/knowledge/"+key);
+  return key;
 }
 export async function deleteNote(noteId:string) {
-  db.delete(s.knowledgeNotes).where(eq(s.knowledgeNotes.id,noteId)).run();
+  sqlite.transaction(() => {
+    const removed = db.delete(s.knowledgeNotes).where(eq(s.knowledgeNotes.id,noteId)).returning().get();
+    if (removed?.projectId) refreshActivity(removed.projectId);
+  }).immediate();
   updateViews();
   redirect("/knowledge");
 }
@@ -239,15 +254,21 @@ export async function processInbox(itemId:string, form:FormData) {
     if (!item) return;
     const title = item.content.split("\n")[0].slice(0,120);
     const createdAt = now();
-    if (kind === "task" && projectId) db.insert(s.tasks).values({id:id(),projectId,title,createdAt}).run();
+    const convertedTaskId = kind==="task" ? id() : null;
+    if (convertedTaskId && projectId) {
+      const description = item.content.slice(title.length).trim() || null;
+      db.insert(s.tasks).values({id:convertedTaskId,projectId,title,description,createdAt}).run();
+    }
     if (kind === "log" && projectId) {
       db.insert(s.projectLogs).values({id:id(),projectId,title,contentMd:item.content,createdAt}).run();
       refreshActivity(projectId);
     }
     if (kind === "note") db.insert(s.knowledgeNotes).values({id:id(),projectId,title,contentMd:item.content,sourceUrl:item.sourceType === "link" ? webUrl(item.content) : null,createdAt,updatedAt:createdAt}).run();
-    db.update(s.inboxItems).set({status:kind === "archive" ? "archived" : "processed"}).where(eq(s.inboxItems.id,itemId)).run();
+    if (kind==="note" && projectId) refreshActivity(projectId);
+    db.update(s.inboxItems).set({convertedTaskId,status:kind === "archive" ? "archived" : "processed"}).where(eq(s.inboxItems.id,itemId)).run();
   }).immediate();
   updateViews();
+  if (kind==="task") redirect("/inbox?status=history#inbox-"+encodeURIComponent(itemId));
 }
 export async function bindRepo(projectId:string, form:FormData) {
   project(projectId);
@@ -281,4 +302,20 @@ export async function saveReview(weekStart:string, weekEnd:string, stalled:strin
     else db.insert(s.weeklyReviews).values({...data,id:id(),createdAt:now()}).run();
   }).immediate();
   updateViews();
+}
+
+export async function convertReviewStep(weekStart:string,projectId:string,form:FormData) {
+  const title = value(form,"nextStep:"+projectId);
+  const dueDate = value(form,"stepDue:"+projectId);
+  if (!title || title.length>500) return {error:"请填写 1–500 字的下一步。"};
+  if (dueDate && !validDate(dueDate)) return {error:"请选择有效的截止日期。"};
+  if (!db.select({id:s.projects.id}).from(s.projects).where(eq(s.projects.id,projectId)).get()) {
+    return {error:"所属项目已不存在。"};
+  }
+  // Repeated submissions of the same step reuse the task, including after backup restore.
+  const key = "review-"+createHash("sha256").update(JSON.stringify([weekStart,projectId,title])).digest("hex");
+  const result = db.insert(s.tasks).values({id:key,projectId,title,dueDate:dueDate || null,createdAt:now()})
+    .onConflictDoNothing({target:s.tasks.id}).run();
+  updateViews();
+  return {href:"/projects/"+projectId+"?tab=tasks#task-"+key,created:result.changes>0};
 }

@@ -76,6 +76,8 @@ main {display:grid;grid-template-columns:minmax(0,1fr);min-width:0;gap:24px}
 .inline {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
 .between {justify-content:space-between}
 .dashboard-grid {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:20px;align-items:start}
+.review-stats.stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:710px) {.review-stats.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
 .stat {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:3px 12px;padding:13px 16px;}
 .stat-icon {grid-row:span 2;}

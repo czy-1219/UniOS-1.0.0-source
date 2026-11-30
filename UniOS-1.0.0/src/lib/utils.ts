@@ -39,7 +39,7 @@ export function dateLabel(value: string | null) {
   const day = value.length>10 && Number.isFinite(stamp) ? dateKey(new Date(stamp)) : value.slice(0,10);
   return day.replaceAll("-", ".");
 }
-export const projectTypes = { general: "开发项目", research: "科研课题" };
+export const projectTypes = { general: "通用项目", research: "科研课题" };
 export const statuses = { active: "进行中", paused: "已暂停", completed: "已完成", archived: "已归档" };
 export const taskStatuses = { todo: "待处理", in_progress: "进行中", done: "已完成" };
 export const priorities = { low: "低", medium: "中", high: "高" };
