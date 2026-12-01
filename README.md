@@ -2,7 +2,7 @@
 
 UniOS 把个人项目、学习目标、技能证据和周复盘放在同一个本地工作区。你可以为项目设定里程碑，再把任务、笔记和 GitHub 提交关联到它，复盘时直接查看原始记录。
 
-[下载 Windows x64 便携版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.2/UniOS-1.0.2-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.2) · [完整使用说明](UniOS-1.0.0/README.md)
+[下载 Windows x64 便携版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.3/UniOS-1.0.3-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.3) · [完整使用说明](UniOS-1.0.0/README.md)
 
 ![UniOS 成长工作台，显示示例项目、技能与待办](docs/dashboard.png)
 
