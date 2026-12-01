@@ -236,3 +236,10 @@ export const skillMilestones = sqliteTable("skill_milestones", {
   updatedAt: text("updated_at").notNull().default(sql`CURRENT_TIMESTAMP`),
 });
 
+export const experiences = sqliteTable("experiences", {
+  id:text("id").primaryKey(),
+  projectId:text("project_id").notNull().references(()=>projects.id,{onDelete:"cascade"}),
+  date:text("event_date").notNull(),title:text("title").notNull(),summary:text("summary").notNull(),
+  role:text("role").notNull(),career:integer("career",{mode:"boolean"}).notNull(),
+  evidenceJson:text("evidence_json").notNull(),revision:text("revision").notNull(),
+});

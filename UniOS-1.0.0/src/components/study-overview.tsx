@@ -17,6 +17,7 @@ export function StudyOverview({plan,view,month,today,events}:Props) {
   const nextView=career ? "year" : year ? "term" : "month";
   const end=addMonths(start,months);
   const entries=events.filter(event=>event.day>=start+"-01" && event.day<end+"-01").sort((a,b)=>a.day.localeCompare(b.day));
+  const highlights=entries.filter(event=>event.kind==="项目经历");
   const link=(target:string,date:string)=>"/calendar?view="+target+"&month="+date;
   return <section className="card flow">
     <PanelHeading title={title} description={start+" 至 "+addMonths(start,months-1)} action={!career && <nav className="tabs" aria-label="切换时段">
@@ -39,6 +40,9 @@ export function StudyOverview({plan,view,month,today,events}:Props) {
         <span className="subtle">{group.length} 项日程与记录</span>
       </Link>;
     })}</div>
+    {view!=="term" && highlights.length>0 && <section className="flow"><h3>重要项目经历</h3>
+      {highlights.map((event,i)=><Link key={i} className="record-row" href={"/calendar?month="+event.day.slice(0,7)+"&day="+event.day}><time>{event.day}</time><strong>{event.title}</strong></Link>)}
+    </section>}
     {view==="term" && <div className="flow"><h3>本学期日程与记录</h3>
       {entries.map((event,i)=><Link className="record-row" key={i} href={"/calendar?month="+event.day.slice(0,7)+"&day="+event.day}><time>{event.day}</time><div><strong>{event.title}</strong><small>{event.kind}</small></div></Link>)}
       {!entries.length && <p className="subtle">本学期暂无记录。设置项目或任务的截止日期后，会显示在对应月份。</p>}

@@ -3,11 +3,11 @@ import {eq} from "drizzle-orm";
 import {defaultPlan,validPlan} from "@/lib/study-calendar";
 import {StudyOverview} from "@/components/study-overview";
 import { db } from "@/db";
-import { artifacts, experiments, githubCommits, projectLogs, projects, tasks, skillMilestones, studyPlans } from "@/db/schema";
+import { artifacts, experiments, githubCommits, projectLogs, projects, tasks, skillMilestones, experiences, studyPlans } from "@/db/schema";
 import { dateKey, shiftDate, sortStamp, validDate } from "@/lib/utils";
 import { Heading,PanelHeading } from "@/components/workbench";
 
-const tones = { "项目截止":"purple","任务到期":"blue","项目日志":"green","实验记录":"green","成果归档":"green","代码提交":"green","完成任务":"blue","技能达成":"purple" };
+const tones = { "项目截止":"purple","任务到期":"blue","项目日志":"green","实验记录":"green","成果归档":"green","代码提交":"green","完成任务":"blue","技能达成":"purple","项目经历":"purple" };
 type CalendarEvent = {day:string;title:string;projectId:string;kind:keyof typeof tones;tab:string};
 const weekdayLabels = ["周一","周二","周三","周四","周五","周六","周日"];
 function monthLabel(day:string) {
@@ -48,6 +48,7 @@ export default async function Calendar({searchParams}:{searchParams:Promise<{mon
   for (const item of db.select().from(experiments).all()) events.push({day:activityDate(item.createdAt),title:item.name,projectId:item.projectId,kind:"实验记录",tab:"experiments"});
   for (const item of db.select().from(artifacts).all()) events.push({day:activityDate(item.createdAt),title:item.title,projectId:item.projectId,kind:"成果归档",tab:"artifacts"});
   for (const item of db.select().from(githubCommits).all()) events.push({day:activityDate(item.committedAt),title:item.message.split("\n")[0],projectId:item.projectId,kind:"代码提交",tab:"timeline"});
+  for(const item of db.select({id:experiences.id,projectId:experiences.projectId,day:experiences.date,title:experiences.title}).from(experiences).where(eq(experiences.career,true)).all()) events.push({...item,kind:"项目经历",tab:"timeline#experience-"+encodeURIComponent(item.id)});
   const byDay = new Map<string,CalendarEvent[]>();
   for (const event of events) {
     if (!event.day.startsWith(month+"-")) continue;

@@ -6,6 +6,8 @@ import { deleteTask, saveArtifactLink, saveLog, saveTask } from "@/actions/mutat
 import { dateLabel, json, logTypes, priorities, sortStamp, taskStatuses, webUrl } from "@/lib/utils";
 import { Field, Options, PanelHeading, TaskRow } from "./workbench";
 import { Markdown } from "./markdown";
+import {EvidenceList} from "./experience-import";
+import type {StoredEvent} from "@/lib/experience";
 import { Upload } from "./upload";
 
 export function TaskPanel({projectId, items, writing=false}: {projectId:string;items:(typeof tasks.$inferSelect)[];writing?:boolean}) {
@@ -35,14 +37,21 @@ function TaskForm({projectId,task}: {projectId:string;task?:typeof tasks.$inferS
     </div><div><button className="button default">保存任务</button></div>
   </form>;
 }
-export function Timeline({projectId, logs, commits}: {projectId:string;logs:(typeof projectLogs.$inferSelect)[];commits:(typeof githubCommits.$inferSelect)[]}) {
-  const entries = [...logs.map(log => ({date:log.createdAt,log,commit:null})),...commits.map(commit => ({date:commit.committedAt,log:null,commit}))].sort((a,b) => sortStamp(b.date)-sortStamp(a.date));
-  return <section className="flow"><PanelHeading title="项目时间线" description="项目日志与 GitHub 提交按时间排序。"/>
+export function Timeline({projectId, logs, commits,experiences}: {experiences:StoredEvent[];projectId:string;logs:(typeof projectLogs.$inferSelect)[];commits:(typeof githubCommits.$inferSelect)[]}) {
+  const entries = [...logs.map(log => ({date:log.createdAt,log,commit:null,experience:null})),...commits.map(commit => ({date:commit.committedAt,log:null,commit,experience:null})),...experiences.map(experience=>({date:experience.date,log:null,commit:null,experience}))].sort((a,b) => sortStamp(b.date)-sortStamp(a.date));
+  return <section className="flow"><PanelHeading title="项目时间线" description="按时间查看项目经历、日志和 GitHub 提交。"/>
     <details className="card"><summary>记录进展、决策或指标</summary><form action={saveLog.bind(null,projectId)} className="flow">
       <div className="fields"><Field label="标题"><input name="title" required/></Field><Field label="类型"><select name="type"><Options values={logTypes}/></select></Field>
       <Field label="正文（Markdown）" full><textarea name="content" required rows={4}/></Field><Field label="指标（JSON，可选）" full><input name="metrics" placeholder={'{"latency_ms": 12.4}'}/></Field></div><div><button className="button default">保存日志</button></div>
     </form></details>
-    {entries.map(({date,log,commit}) => {
+    {entries.map(({date,log,commit,experience}) => {
+      if(experience) return <article key={experience.id} id={"experience-"+experience.id} className="card flow">
+        <small>{experience.date} · 项目经历{experience.career ? " · 大学生涯" : ""}</small>
+        <h3>{experience.title}</h3><p className="whitespace-pre-wrap">{experience.summary}</p>
+        {experience.role && <p>我的工作 · {experience.role}</p>}
+        <EvidenceList evidence={experience.evidence}/>
+        {experience.evidence.flatMap(ref=>{const source=commits.find(c=>ref.path==="Git 提交/"+c.hash);return source ? [<a className="text-link" key={ref.hash+ref.quote} href={webUrl(source.url)} target="_blank" rel="noreferrer">查看提交 {source.hash.slice(0,7)}</a>] : [];})}
+      </article>;
       const title = log?.title ?? commit!.message.split("\n")[0];
       const files = commit ? json<string[]>(commit.filesChangedJson,[]) : [];
       const metrics = log ? json<Record<string,string|number>>(log.metricsJson,{}) : {};

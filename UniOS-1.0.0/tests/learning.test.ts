@@ -15,6 +15,8 @@ test("review keeps an earlier edit week and restored tasks retain capture detail
   sqlite.exec(`
     INSERT INTO study_plans (id,start_month,years) VALUES (1,'2023-09',5);
     INSERT INTO projects (id,title,created_at) VALUES ('project','组会','2024-01-01T00:00:00Z');
+    INSERT INTO experiences (id,project_id,event_date,title,summary,role,career,evidence_json,revision)
+      VALUES ('event','project','2024-01-10','整理实验','完成资料核对','记录',1,'[]','rev1');
     INSERT INTO knowledge_notes (id,project_id,title,content_md,created_at,updated_at)
       VALUES ('paper','project','读论文','读书笔记','2024-01-02T12:00:00Z','2024-01-10T12:00:00Z');
     UPDATE knowledge_notes SET updated_at='2024-01-17T12:00:00Z' WHERE id='paper';
@@ -28,6 +30,7 @@ test("review keeps an earlier edit week and restored tasks retain capture detail
   const copy=openWorkspace(result.directory);
   try {
     assert.deepEqual(copy.prepare("SELECT description FROM tasks WHERE id='task'").get(),{description:"使用同一测试集"});
+    assert.equal(copy.prepare("SELECT title FROM experiences").pluck().get(),"整理实验");
     assert.deepEqual(copy.prepare("SELECT start_month,years FROM study_plans").get(),{start_month:"2023-09",years:5});
     assert.equal(copy.prepare("SELECT count(*) FROM note_edits").pluck().get(),1);
     copy.prepare("DELETE FROM tasks WHERE id='task'").run();
@@ -39,6 +42,7 @@ test("review keeps an earlier edit week and restored tasks retain capture detail
   legacy.formatVersion=3;
   delete legacy.noteEdits;
   delete legacy.studyPlans;
+  delete legacy.experiences;
   delete legacy.tasks[0].description;
   delete legacy.inbox[0].convertedTaskId;
   zip.file("data.json",JSON.stringify(legacy));

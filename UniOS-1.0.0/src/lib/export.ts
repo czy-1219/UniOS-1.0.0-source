@@ -16,6 +16,7 @@ export async function exportArchive() {
     projectSkills:db.select().from(s.projectSkills).all(), notes:db.select().from(s.knowledgeNotes).all(),
     knowledgeNoteSkills:db.select().from(s.knowledgeNoteSkills).all(), inbox:db.select().from(s.inboxItems).all(),
     reviews:db.select().from(s.weeklyReviews).all(),
+    experiences:db.select().from(s.experiences).all(),
     studyPlans:db.select().from(s.studyPlans).all(),
     noteEdits:db.select().from(s.noteEdits).all(),
     milestones:db.select().from(s.skillMilestones).all(),
@@ -33,13 +34,18 @@ export async function exportArchive() {
     reserve(Buffer.byteLength(content));
     zip.file(name,content,{createFolders:false});
   }
-  const manifest = JSON.stringify({formatVersion:5,exportedAt:new Date().toISOString(),...data},null,2);
+  const manifest = JSON.stringify({formatVersion:6,exportedAt:new Date().toISOString(),...data},null,2);
   checkBackupLimit("manifest",Buffer.byteLength(manifest));
   addText("data.json",manifest);
   for (const project of data.projects) {
     const base = "projects/"+key(project.id);
     const tasks = data.tasks.filter(task=>task.projectId===project.id);
     addText(base+"/README.md",["# "+project.title,project.goal ?? "", ...(project.learningGoal ? ["## 学习目标",project.learningGoal] : []), "## 任务",...tasks.map(task=>"- ["+(task.status==="done"?"x":" ")+"] "+task.title+(task.description ? "\n  "+task.description.replaceAll("\n","\n  ") : ""))].join("\n\n"));
+    for (const row of data.experiences.filter(item=>item.projectId===project.id)) {
+      const refs=json<{path:string;location:string;quote:string}[]>(row.evidenceJson,[]);
+      addText(base+"/experiences/"+key(row.id)+".md",["# "+row.title,row.date,row.summary,row.role && "我的工作 · "+row.role,
+        ...refs.map(ref=>ref.path+" · "+ref.location+"\n\n> "+ref.quote.replaceAll("\n","\n> "))].filter(Boolean).join("\n\n"));
+    }
     for (const log of data.logs.filter(log=>log.projectId===project.id)) addText(base+"/logs/"+key(log.id)+".md","# "+log.title+"\n\n"+log.contentMd);
     for (const item of data.experiments.filter(item=>item.projectId===project.id)) addText(base+"/experiments/"+key(item.id)+".md",["# "+item.name,item.hypothesis,item.conclusion ?? "",...Object.entries(json<Record<string,string|number>>(item.metricsJson,{})).map(([label,value])=>"- "+label+" = "+value)].join("\n\n"));
     for (const milestone of data.milestones.filter(item=>item.projectId===project.id)) {

@@ -9,6 +9,9 @@ import { ProjectForm } from "@/components/project-form";
 import { ArtifactPanel, TaskPanel, Timeline } from "@/components/project-details";
 import { ExperimentPanel } from "@/components/experiments";
 import { RepoBind, RepoSync } from "@/components/repo-panel";
+import {ExperienceImport} from "@/components/experience-import";
+import {aiEnabled} from "@/lib/ai";
+import {evidenceSchema} from "@/lib/experience";
 import { ResumeDraft } from "@/components/drafts";
 import { LiteraturePanel } from "@/components/literature";
 import { projectViews } from "@/lib/project-views";
@@ -26,6 +29,12 @@ export default async function ProjectPage({params,searchParams}: {params:Promise
   const skills = db.select().from(s.skills).all();
   const tabs = projectViews(project.type);
   const tab = tabs.find(view => view.id === query.tab)?.id ?? "timeline";
+  const experiences=tab==="timeline" ? db.select().from(s.experiences).where(eq(s.experiences.projectId,id)).all().map(row=>{
+    const refs=evidenceSchema.array().safeParse(json(row.evidenceJson,[]));
+    return {...row,evidence:refs.success ? refs.data : [],previous:row.revision};
+  }) : [];
+  let provider="已配置的模型服务";
+  try {provider=new URL(process.env.LLM_BASE_URL || "https://api.openai.com").host+" / "+(process.env.LLM_MODEL || "");}catch{}
   return <>
     <Heading title={project.title} description={project.goal || undefined} eyebrow={<><Link className="text-link" href="/projects">项目</Link><span> / </span>{projectTypes[project.type]}</>} action={<span className="badge blue">{statuses[project.status]}</span>}/>
     {project.learningGoal && <section className="card flow"><h2>学习目标</h2><p className="subtle whitespace-pre-wrap break-words">{project.learningGoal}</p></section>}
@@ -36,7 +45,9 @@ export default async function ProjectPage({params,searchParams}: {params:Promise
       {repos.map(repo => <div className="record-row" key={repo.id}><div><a className="text-link" href={"https://github.com/"+repo.owner+"/"+repo.repo} target="_blank" rel="noreferrer">{repo.owner}/{repo.repo}</a><small>{Object.keys(json(repo.languagesJson,{})).join(" · ")}</small></div><small>{repo.lastSyncedAt ? "上次同步 "+new Intl.DateTimeFormat("zh-CN",{dateStyle:"short",timeStyle:"short",timeZone:workspaceTimeZone}).format(new Date(repo.lastSyncedAt)) : "尚未同步"}</small></div>)}
       <RepoBind projectId={id}/>
     </section>}
-    {tab === "timeline" && <Timeline projectId={id} logs={db.select().from(s.projectLogs).where(eq(s.projectLogs.projectId,id)).all()} commits={commits}/>}
+    {tab === "timeline" && <ExperienceImport key={id} projectId={id} existing={experiences} enabled={aiEnabled()} provider={provider}
+      commits={commits.slice().sort((a,b)=>b.committedAt.localeCompare(a.committedAt)).slice(0,80).map(c=>({hash:c.hash,message:c.message,date:c.committedAt,url:c.url}))}/>}
+    {tab === "timeline" && <Timeline experiences={experiences} projectId={id} logs={db.select().from(s.projectLogs).where(eq(s.projectLogs.projectId,id)).all()} commits={commits}/>}
     {(tab === "tasks" || tab === "writing") && <TaskPanel projectId={id} items={tasks} writing={tab === "writing"}/>}
     {tab === "artifacts" && <ArtifactPanel projectId={id} items={db.select().from(s.artifacts).where(eq(s.artifacts.projectId,id)).all()}/>}
     {tab === "milestones" && <MilestonePanel projectId={id} items={db.select().from(s.skillMilestones).where(eq(s.skillMilestones.projectId,id)).orderBy(desc(s.skillMilestones.createdAt)).all()} skills={skills} tasks={tasks} commits={commits} notes={db.select({id:s.knowledgeNotes.id,title:s.knowledgeNotes.title,projectId:s.knowledgeNotes.projectId}).from(s.knowledgeNotes).orderBy(desc(s.knowledgeNotes.updatedAt)).all()}/>}
