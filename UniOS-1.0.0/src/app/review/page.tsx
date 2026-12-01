@@ -32,18 +32,26 @@ export default async function Review({searchParams}: {searchParams:Promise<{week
     <section className="card flow"><PanelHeading title="编辑周报" description={existing ? "本周已归档，再次保存会更新同一份周报。" : undefined}/>
       <ReviewDraft notes={data.notes} key={draftKey} draftKey={draftKey} week={period.start} initial={existing?.summaryMd ?? localDraft(data)} action={saveReview.bind(null,period.start,period.end,data.stalled.map(project=>project.id))} enabled={aiEnabled()} projects={data.stalled.map(project=>({...project,step:steps[project.id] ?? ""}))}/>
     </section>
-    <section className="card flow"><PanelHeading title="复盘行动" description="从已保存的周报选择一条结论。下周复盘时会带回关联任务，直到写下结果。"/>
-      {conclusions.length>0 && options.length>0 && <form className="flow" action={createReviewAction.bind(null,period.start)}>
-        <label>周报结论<select name="conclusion">{conclusions.map(line=><option key={line}>{line}</option>)}</select></label>
-        <label>所属项目<select name="project">{options.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
-        <label>下一步行动<input name="title" placeholder="留空则沿用结论原文"/></label><button className="button default">设为下周行动</button>
-      </form>}
+    {conclusions.length>0 && options.length>0 && <section className="card flow"><PanelHeading title="已保存的周报结论"/>
+      {conclusions.map(line=><div key={line} className="flow">
+        <Markdown content={line}/>
+        <details><summary className="text-link">设为下周行动</summary>
+          <form className="flow" action={createReviewAction.bind(null,period.start)}>
+            <input type="hidden" name="conclusion" value={line}/>
+            <label>所属项目<select name="project">{options.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>
+            <label>下一步行动<input name="title" placeholder="留空则沿用结论原文"/></label>
+            <button className="button default">创建任务</button>
+          </form>
+        </details>
+      </div>)}
+    </section>}
+    {relevant.length>0 && <section className="card flow"><PanelHeading title="复盘行动"/>
       {relevant.map(task=><article className="card flow" key={task.id}><div><Link className="text-link" href={"/projects/"+task.projectId+"?tab=tasks#task-"+task.id}>{task.title}</Link> · {task.status==="done"?"已完成":task.status==="in_progress"?"进行中":"待办"}</div>
         <p><Link href={"?week="+task.reviewWeek}>{task.reviewWeek} 周复盘</Link> · {task.reviewConclusion}</p>
         {task.reviewResult && <p>行动结果（{task.reviewResultWeek}） · {task.reviewResult}</p>}
         {(task.reviewWeek ?? "") < period.start && (!task.reviewResultWeek || task.reviewResultWeek===period.start) && <form className="flow" action={recordReviewResult.bind(null,task.id,period.start)}><label>实际结果<textarea name="result" defaultValue={task.reviewResult ?? ""} required/></label><button className="button default">保存结果</button></form>}
       </article>)}
-    </section>
+    </section>}
     <section className="flow"><PanelHeading title="复盘归档"/>{archived.map(item=><details className="card" key={item.id}><summary>{item.weekStart} 至 {item.weekEnd}</summary><div className="flow"><Markdown content={item.summaryMd}/>{reviewPeriod(item.weekStart).start===item.weekStart && shiftDate(item.weekStart,6)===item.weekEnd && <Link className="text-link" href={"?week="+item.weekStart}>编辑这一周</Link>}</div></details>)}{!archived.length && <p className="card empty">暂无已归档的周报。</p>}</section>
   </>;
 }
