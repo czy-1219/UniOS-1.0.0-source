@@ -37,7 +37,7 @@ npm run dev
 
 开发模式默认使用项目里的 `storage/`，数据目录也可通过 `UNIOS_STORAGE_DIR` 指定。常规生产命令为 `npm run build` 和 `npm start`。
 
-运行 `npm test` 可验证 GitHub 分页与备份恢复。运行 `npm run package:source` 可生成源码 ZIP 和 SHA-256 校验文件。在 Windows x64 和 Node.js 24 上运行 `npm run package:windows` 可生成带运行环境的便携包，首次打包需下载并校验官方 Node.js 压缩包。源码按 [MIT 许可证](LICENSE) 授权。
+运行 `npm run package:source` 可生成源码 ZIP 和 SHA-256 校验文件。在 Windows x64 和 Node.js 24 上运行 `npm run package:windows` 可生成带运行环境的便携包，首次打包需下载并校验官方 Node.js 压缩包。源码按 [MIT 许可证](LICENSE) 授权。
 
 ## GitHub 与模型
 

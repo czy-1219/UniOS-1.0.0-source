@@ -15,7 +15,7 @@ export function sourceFiles(root) {
   const files = [
     ".env.example",".gitignore","README.md","SPEC.md","drizzle.config.ts","next.config.ts",
     "package.json","package-lock.json","postcss.config.mjs","tsconfig.json","Start-UniOS.cmd",
-    ...["src","drizzle","scripts","tests"].flatMap(directory=>filesIn(root,directory)),
+    ...["src","drizzle","scripts"].flatMap(directory=>filesIn(root,directory)),
   ];
   for (const name of ["LICENSE","LICENSE.md","LICENSE.txt"]) {
     if (existsSync(path.join(root,name))) files.push(name);
