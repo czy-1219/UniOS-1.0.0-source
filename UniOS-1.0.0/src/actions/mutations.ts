@@ -8,7 +8,8 @@ import { db, sqlite } from "@/db";
 import * as s from "@/db/schema";
 import { refreshActivity } from "@/lib/pulse";
 import { createHash } from "node:crypto";
-import { validDate,webUrl } from "@/lib/utils";
+import { reviewPeriod } from "@/lib/review";
+import { shiftDate,validDate,webUrl } from "@/lib/utils";
 
 const id = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
@@ -318,4 +319,22 @@ export async function convertReviewStep(weekStart:string,projectId:string,form:F
     .onConflictDoNothing({target:s.tasks.id}).run();
   updateViews();
   return {href:"/projects/"+projectId+"?tab=tasks#task-"+key,created:result.changes>0};
+}
+
+export async function createReviewAction(week:string, form:FormData) {
+  const review = db.select().from(s.weeklyReviews).where(and(eq(s.weeklyReviews.weekStart,week),eq(s.weeklyReviews.weekEnd,shiftDate(week,6)))).get();
+  const conclusion = required(form,"conclusion");
+  if (!review || !review.summaryMd.split(/\r?\n/).some(line=>line.trim()===conclusion)) throw new Error("周报已更新，请重新选择结论。");
+  const projectId = project(required(form,"project")).id;
+  const title = value(form,"title") || conclusion;
+  const taskId = createHash("sha256").update(JSON.stringify([week,projectId,conclusion,title])).digest("hex");
+  db.insert(s.tasks).values({id:taskId,projectId,title,dueDate:shiftDate(week,13),reviewWeek:week,reviewConclusion:conclusion,createdAt:now()}).onConflictDoNothing().run();
+  updateViews();
+}
+
+export async function recordReviewResult(taskId:string, week:string, form:FormData) {
+  const task = db.select().from(s.tasks).where(eq(s.tasks.id,taskId)).get();
+  if (!task?.reviewWeek || reviewPeriod(week).start!==week || week<=task.reviewWeek || (task.reviewResultWeek && task.reviewResultWeek!==week)) throw new Error("请在对应的复盘周记录结果。");
+  db.update(s.tasks).set({reviewResult:required(form,"result"),reviewResultWeek:week}).where(eq(s.tasks.id,taskId)).run();
+  updateViews();
 }

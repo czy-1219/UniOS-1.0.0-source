@@ -20,6 +20,7 @@ export function TaskPanel({projectId, items, writing=false}: {projectId:string;i
       {writing && <><div className="inline between"><h3>{section || "未分章"}</h3><small className="subtle">已完成 {done}/{group.length}</small></div><div className="progress" role="progressbar" aria-label={(section || "未分章")+"写作进度"} aria-valuemin={0} aria-valuemax={group.length} aria-valuenow={done}><span style={{width:done/group.length*100+"%"}}/></div></>}
       {group.map(task => <article key={task.id}>
       <TaskRow task={task}/>
+      {task.reviewWeek && <p><Link className="text-link" href={"/review?week="+task.reviewWeek}>来源周报</Link> · {task.reviewConclusion}{task.reviewResult && " · 结果："+task.reviewResult}</p>}
       {task.description && <p className="subtle whitespace-pre-wrap break-words">{task.description}</p>}
       <details><summary>编辑 · {taskStatuses[task.status]}</summary><TaskForm projectId={projectId} task={task}/><form className="mt-2" action={deleteTask.bind(null,task.id)}><button className="button secondary">删除任务</button></form></details>
     </article>)}{!group.length && <p className="empty">暂无任务。</p>}</div>})}

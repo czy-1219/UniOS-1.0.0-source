@@ -71,6 +71,10 @@ export const tasks = sqliteTable("tasks", {
     .notNull()
     .default("medium"),
   description: text("description"),
+  reviewWeek: text("review_week"),
+  reviewConclusion: text("review_conclusion"),
+  reviewResult: text("review_result"),
+  reviewResultWeek: text("review_result_week"),
   section: text("section"), // 科研写作模式下可用作章节标签，如 "Intro" / "Experiments" / "Results"
   dueDate: text("due_date"),
   completedAt: text("completed_at"),
