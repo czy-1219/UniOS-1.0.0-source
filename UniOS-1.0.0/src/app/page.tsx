@@ -1,77 +1,44 @@
 import Link from "next/link";
-import { ArrowRight, BookOpen, CalendarDays, Flag, Inbox, Paperclip, Plus } from "lucide-react";
+import { CalendarDays, Inbox, Plus } from "lucide-react";
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { artifacts, inboxItems, knowledgeNotes, projects, projectSkills, skillMilestones, skills, tasks } from "@/db/schema";
+import { inboxItems, projects, tasks } from "@/db/schema";
+import { dateKey, dateLabel, sortStamp, workspaceTimeZone } from "@/lib/utils";
+import { Heading, PanelHeading, TaskRow } from "@/components/workbench";
 
-import { dateKey,dateLabel,levels,sortStamp,workspaceTimeZone } from "@/lib/utils";
-import { Heading, PanelHeading, ProjectCard, TaskRow } from "@/components/workbench";
-import { milestoneHref } from "@/lib/project-views";
-
-const projectFilters = [
-  {value:"",label:"全部"},
-  {value:"general",label:"通用"},
-  {value:"research",label:"科研"},
-] as const;
-
-export default async function Dashboard({searchParams}: {searchParams:Promise<{type?:string}>}) {
-  const {type} = await searchParams;
-  const projectType = projectFilters.find(filter=>filter.value===type)?.value ?? "";
+export default async function Dashboard() {
   const allProjects = db.select().from(projects).all();
-  const active = allProjects.filter(project => project.status === "active").sort((a,b)=>sortStamp(b.lastActivityAt ?? b.updatedAt)-sortStamp(a.lastActivityAt ?? a.updatedAt));
-  const visibleProjects = active.filter(project=>!projectType || project.type===projectType);
-  const activeIds = new Set(active.map(project=>project.id));
-  const allTasks = db.select().from(tasks).all();
-  const associations = db.select().from(projectSkills).all();
-  const allSkills = db.select().from(skills).all();
-  const milestones = db.select().from(skillMilestones).all();
-  const labelsFor = (id:string) => allSkills.filter(skill => associations.some(link=>link.projectId===id && link.skillId===skill.id)).map(skill=>skill.name);
-  const learningLinks = [...associations,...milestones];
-  const learningSkills = allSkills.filter(skill=>learningLinks.some(link=>link.skillId===skill.id && activeIds.has(link.projectId)));
-  const titles = new Map(allProjects.map(project=>[project.id,project.title]));
-  const evidence = [
-    ...db.select().from(knowledgeNotes).all().flatMap(note=>note.projectId ? [{id:note.id,projectId:note.projectId,title:note.title,kind:"笔记",at:note.updatedAt,href:"/knowledge/"+note.id}] : []),
-    ...db.select().from(artifacts).all().map(item=>({id:item.id,projectId:item.projectId,title:item.title,kind:"成果",at:item.createdAt,href:"/projects/"+item.projectId+"?tab=artifacts"})),
-    ...milestones.flatMap(item=>item.achievedAt ? [{id:item.id,projectId:item.projectId,title:item.title,kind:"里程碑",at:item.achievedAt,href:milestoneHref(item.projectId,item.id)}] : []),
-  ].sort((a,b)=>sortStamp(b.at)-sortStamp(a.at)).slice(0,4);
-  const inbox = db.select().from(inboxItems).all().filter(item => item.status === "unprocessed");
-  const projectTasks = (id:string) => allTasks.filter(task => task.projectId === id);
-  const upcoming = allTasks.filter(task => task.status !== "done" && activeIds.has(task.projectId)).sort((a,b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"));
+  const active = allProjects.filter(project => project.status === "active").sort((a,b) =>
+    sortStamp(b.lastActivityAt ?? b.updatedAt) - sortStamp(a.lastActivityAt ?? a.updatedAt));
+  const titles = new Map(active.map(project => [project.id,project.title]));
+  const items = db.select().from(tasks).all().filter(task => titles.has(task.projectId));
+  const priority = {high:0, medium:1, low:2};
+  const upcoming = items.filter(task => task.status !== "done").sort((a,b) =>
+    (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999") || priority[a.priority]-priority[b.priority]);
+  const inbox = await db.$count(inboxItems,eq(inboxItems.status,"unprocessed"));
   const date = new Date();
   const today = dateKey(date);
-  const dueCount = upcoming.filter(task => task.dueDate && task.dueDate <= today).length;
-  const format = new Intl.DateTimeFormat("zh-CN", { dateStyle:"full", timeZone:workspaceTimeZone });
-  const dayLabel = <><CalendarDays size={14}/><time dateTime={today}>{format.format(date)}</time></>;
-  if (!allProjects.length && !inbox.length) return <Heading title="我的工作台" eyebrow={dayLabel} action={<Link className="button default" href="/projects?new=1"><Plus size={17}/>新建第一个项目</Link>}/>;
+  const format = new Intl.DateTimeFormat("zh-CN",{dateStyle:"full",timeZone:workspaceTimeZone});
   return <>
-    <Heading title="我的工作台" eyebrow={dayLabel} action={<Link className="button default" href="/projects?new=1"><Plus size={17}/>新建项目</Link>}/>
-    <div className="dashboard-grid">
-      <div className="flow">
-        <section className="flow" aria-labelledby="active-projects">
-          <div className="inline between">
-            <h2 id="active-projects">进行中项目</h2>
-            <nav className="tabs dashboard-project-tabs" aria-label="进行中项目类型">
-              {projectFilters.map(({value,label})=><Link key={value} href={value ? "/?type="+value : "/"} scroll={false} aria-current={projectType===value ? "page" : undefined}>{label}</Link>)}
-            </nav>
-          </div>
-          {visibleProjects.length>0 ? <div className="project-grid">{visibleProjects.map(project=><ProjectCard key={project.id} project={project} items={projectTasks(project.id)} labels={labelsFor(project.id)}/>)}</div> : <div className="card empty">{projectType ? "此类型暂无进行中的项目。" : "暂无进行中的项目。"}</div>}
-        </section>
-        <section className="card flow"><PanelHeading title="碎片收件箱" action={<Link href="/inbox" className="text-link">处理碎片 <ArrowRight size={15}/></Link>}/><div>{inbox.slice(0,3).map(item => <div className="record-row" key={item.id}><span className="tile-icon purple"><Inbox size={17}/></span><div><strong>{item.content.split("\n")[0].slice(0,110)}</strong></div><span className="badge">待处理</span></div>)}{!inbox.length && <p className="empty">收件箱已清空。</p>}</div></section>
+    <Heading title="我的工作台" eyebrow={<><CalendarDays size={14}/><time dateTime={today}>{format.format(date)}</time></>}
+      action={<Link className="button default" href="/projects?new=1"><Plus size={17}/>{allProjects.length ? "新建项目" : "新建第一个项目"}</Link>}/>
+    {active.length>0 && <section className="flow">
+      <PanelHeading title="近期任务" action={<Link className="text-link" href="/tasks">全部待办</Link>}/>
+      <div className="card">{upcoming.slice(0,3).map(task=><TaskRow key={task.id} task={task} today={today} projectTitle={titles.get(task.projectId)}/>)}
+        {!upcoming.length && <p className="empty">暂无待办。</p>}
       </div>
-      <div className="flow">
-        <section className="flow" aria-labelledby="upcoming-tasks">
-          <PanelHeading id="upcoming-tasks" title="近期任务" action={<Link className="text-link" href="/tasks">查看全部 <ArrowRight size={15}/></Link>}/>
-          <div className="card">
-            {dueCount>0 && <span className="badge blue">{dueCount} 项今日到期或逾期</span>}
-            {upcoming.slice(0,7).map(task => <TaskRow key={task.id} task={task} today={today} projectTitle={titles.get(task.projectId)}/>)}
-            {!upcoming.length && <p className="empty">暂无未完成任务。</p>}
-          </div>
-        </section>
-        <section className="flow" aria-labelledby="growth-skills"><PanelHeading id="growth-skills" title="项目中的技能" action={<Link className="text-link" href="/skills">技能证据库 <ArrowRight size={15}/></Link>}/>
-          <div className="card">{learningSkills.slice(0,6).map(skill=><Link className="record-row" href={"/skills?"+new URLSearchParams({skill:skill.id,category:skill.category})} key={skill.id}><div><strong>{skill.name}</strong></div><span className="badge blue">{levels[skill.level]}</span></Link>)}{!learningSkills.length && <p className="empty">为项目关联一项想练习的技能。</p>}</div>
-        </section>
-
-        <section className="flow"><PanelHeading title="近期学习记录" action={<Link className="text-link" href="/knowledge">知识库 <ArrowRight size={15}/></Link>}/><div className="card">{evidence.map(item=><Link className="record-row" href={item.href} key={item.kind+item.id}><span className="tile-icon purple">{item.kind==="笔记" ? <BookOpen size={16}/> : item.kind==="里程碑" ? <Flag size={16}/> : <Paperclip size={16}/>}</span><div><strong>{item.title}</strong><small>{titles.get(item.projectId)} · {dateLabel(item.at)}</small></div><span className="badge">{item.kind}</span></Link>)}{!evidence.length && <p className="empty">项目笔记、成果和已达成的技能里程碑会出现在这里。</p>}</div></section>
-      </div>
-    </div>
+    </section>}
+    {allProjects.length>0 && <section className="flow">
+      <PanelHeading title="进行中项目" action={<Link className="text-link" href="/projects">全部项目</Link>}/>
+      <div className="card">{active.slice(0,5).map(project=>{
+        const projectTasks = items.filter(task=>task.projectId===project.id);
+        const progress = projectTasks.length ? projectTasks.filter(task=>task.status==="done").length+"/"+projectTasks.length+" 项任务已完成" : "";
+        return <Link key={project.id} className="record-row" href={"/projects/"+project.id}>
+          <div><strong>{project.title}</strong>{progress && <small>{progress}</small>}</div>
+          {project.deadline && <small><time dateTime={project.deadline}>{dateLabel(project.deadline)} 截止</time></small>}
+        </Link>;
+      })}{!active.length && <p className="empty">暂无进行中的项目。</p>}</div>
+    </section>}
+    {inbox>0 && <Link className="inline text-link" href="/inbox"><Inbox size={16}/>{inbox} 条记录待整理</Link>}
   </>;
 }
