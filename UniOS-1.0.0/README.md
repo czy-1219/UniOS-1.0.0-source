@@ -4,7 +4,7 @@ UniOS 是本地运行的个人成长工作台，用来记录学习项目、技�
 
 ## 下载后启动
 
-Windows x64 推荐从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载 `UniOS-1.0.3-windows-x64.zip`。解压后双击 `Start-UniOS.cmd`，即可启动内置的 Node.js 和 SQLite。升级时关闭旧版，把新版解压到新目录，继续使用同一个本机数据目录。
+Windows x64 推荐从 [GitHub Releases](https://github.com/czy-1219/UniOS-1.0.0-source/releases) 下载 `UniOS-1.0.3-desktop-windows-x64.zip`。解压后双击 `UniOS.exe`，即可启动内置的 Node.js 和 SQLite。升级时关闭旧版，把新版解压到新目录，继续使用同一个本机数据目录。
 
 ### 源码版
 

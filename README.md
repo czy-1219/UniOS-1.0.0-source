@@ -2,13 +2,13 @@
 
 UniOS 把个人项目、学习目标、技能证据和周复盘放在同一个本地工作区。你可以为项目设定里程碑，再把任务、笔记和 GitHub 提交关联到它，复盘时直接查看原始记录。
 
-[下载 Windows x64 便携版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.3/UniOS-1.0.3-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.3) · [完整使用说明](UniOS-1.0.0/README.md)
+[下载 Windows x64 桌面版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.3/UniOS-1.0.3-desktop-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.3) · [完整使用说明](UniOS-1.0.0/README.md)
 
 ![UniOS 成长工作台，显示示例项目、技能与待办](docs/dashboard.png)
 
 ## 快速启动
 
-**Windows x64** 下载便携 ZIP，完整解压后双击 `Start-UniOS.cmd`。包内自带 Node.js 和 SQLite，浏览器会打开 [本机工作台](http://127.0.0.1:3000/)。
+**Windows x64** 下载桌面版 ZIP，完整解压后双击 `UniOS.exe`。工作台在独立窗口打开。
 
 **macOS / Linux 或源码开发** 安装 [Node.js 24](https://nodejs.org/en/download)，下载源码 ZIP 并解压，在解压目录运行 `npm run personal -- --open-browser`。首次启动需要联网安装依赖。如果使用 GitHub 的「Code → Download ZIP」，请先进入解压目录中的 `UniOS-1.0.0/`。
 
