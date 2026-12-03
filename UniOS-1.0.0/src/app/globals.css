@@ -204,7 +204,7 @@ h2 {font-size:20px;font-weight:600;letter-spacing:-.02em}
 .desk-home {display:grid;gap:26px;align-items:start}
 .desk-home .hero {grid-column:1/-1;padding:clamp(16px,3vw,44px) 0 20px}
 .desk-home h1 {font-size:clamp(36px,4vw,58px);letter-spacing:-.055em}
-.desk-agenda {background:var(--soft);border-radius:22px;padding:clamp(18px,2vw,32px)}
+.desk-agenda {background:var(--surface);border-radius:22px;padding:clamp(18px,2vw,32px)}
 .desk-home .card {background:transparent;border:0;padding:0;border-radius:0}
 .desk-home .task-row,.desk-home .record-row {min-height:60px}
 .desk-projects {padding:20px 0}
@@ -219,3 +219,6 @@ h2 {font-size:20px;font-weight:600;letter-spacing:-.02em}
   .desk-home {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:clamp(26px,4vw,68px)}
   .desk-projects {grid-column:2}
 }
+
+:root:not([data-theme=dark]) .desk-home :is(.task-row,.record-row) strong {color:#151516}
+.desk-home .task-row:first-child {border-top:1px solid var(--line)}
