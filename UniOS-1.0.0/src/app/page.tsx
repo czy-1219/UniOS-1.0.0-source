@@ -19,16 +19,16 @@ export default async function Dashboard() {
   const date = new Date();
   const today = dateKey(date);
   const format = new Intl.DateTimeFormat("zh-CN",{dateStyle:"full",timeZone:workspaceTimeZone});
-  return <>
+  return <div className="desk-home">
     <Heading title="我的工作台" eyebrow={<><CalendarDays size={14}/><time dateTime={today}>{format.format(date)}</time></>}
       action={<Link className="button default" href="/projects?new=1"><Plus size={17}/>{allProjects.length ? "新建项目" : "新建第一个项目"}</Link>}/>
-    {active.length>0 && <section className="flow">
+    {active.length>0 && <section className="desk-agenda flow">
       <PanelHeading title="近期任务" action={<Link className="text-link" href="/tasks">全部待办</Link>}/>
       <div className="card">{upcoming.slice(0,3).map(task=><TaskRow key={task.id} task={task} today={today} projectTitle={titles.get(task.projectId)}/>)}
         {!upcoming.length && <p className="empty">暂无待办。</p>}
       </div>
     </section>}
-    {allProjects.length>0 && <section className="flow">
+    {allProjects.length>0 && <section className="desk-projects flow">
       <PanelHeading title="进行中项目" action={<Link className="text-link" href="/projects">全部项目</Link>}/>
       <div className="card">{active.slice(0,5).map(project=>{
         const projectTasks = items.filter(task=>task.projectId===project.id);
@@ -40,5 +40,5 @@ export default async function Dashboard() {
       })}{!active.length && <p className="empty">暂无进行中的项目。</p>}</div>
     </section>}
     {inbox>0 && <Link className="inline text-link" href="/inbox"><Inbox size={16}/>{inbox} 条记录待整理</Link>}
-  </>;
+  </div>;
 }

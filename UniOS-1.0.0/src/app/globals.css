@@ -200,3 +200,22 @@ h2 {font-size:20px;font-weight:600;letter-spacing:-.02em}
   .topbar {border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:32px}
   main {gap:26px}
 }
+
+.desk-home {display:grid;gap:26px;align-items:start}
+.desk-home .hero {grid-column:1/-1;padding:clamp(16px,3vw,44px) 0 20px}
+.desk-home h1 {font-size:clamp(36px,4vw,58px);letter-spacing:-.055em}
+.desk-agenda {background:var(--soft);border-radius:22px;padding:clamp(18px,2vw,32px)}
+.desk-home .card {background:transparent;border:0;padding:0;border-radius:0}
+.desk-home .task-row,.desk-home .record-row {min-height:60px}
+.desk-projects {padding:20px 0}
+.desk-home>.text-link {grid-column:1/-1;justify-self:start}
+@media(min-width:711px) {
+  .app-shell {max-width:none;padding:0;gap:0;min-height:100vh;background:var(--surface)}
+  .sidebar {top:0;height:100vh;border:0;border-right:1px solid var(--line);border-radius:0;padding-top:30px;background:var(--canvas);flex-basis:210px}
+  .workspace {padding:12px clamp(24px,4vw,80px) 48px;max-width:1500px;margin-inline:auto}
+  .workspace .toolstrip {background:transparent;border:0}
+}
+@media(min-width:1040px) {
+  .desk-home {grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);column-gap:clamp(26px,4vw,68px)}
+  .desk-projects {grid-column:2}
+}
