@@ -8,6 +8,8 @@ using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 
+[assembly: System.Reflection.AssemblyFileVersion("1.0.4.0")]
+[assembly: System.Reflection.AssemblyInformationalVersion("1.0.4")]
 internal sealed class Desktop : Form {
     readonly WebView2 view = new WebView2();
     readonly Label loading = new Label();

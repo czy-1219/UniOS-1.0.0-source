@@ -2,9 +2,9 @@
 
 UniOS 把个人项目、学习目标、技能证据和周复盘放在同一个本地工作区。你可以为项目设定里程碑，再把任务、笔记和 GitHub 提交关联到它，复盘时直接查看原始记录。
 
-[下载 Windows x64 桌面版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.3/UniOS-1.0.3-desktop-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.3) · [完整使用说明](UniOS-1.0.0/README.md)
+[下载 Windows x64 桌面版](https://github.com/czy-1219/UniOS-1.0.0-source/releases/download/v1.0.4/UniOS-1.0.4-desktop-windows-x64.zip) · [下载与校验](https://github.com/czy-1219/UniOS-1.0.0-source/releases/tag/v1.0.4) · [完整使用说明](UniOS-1.0.0/README.md)
 
-源码版新增工作台统计、16 周成长热力图、全局搜索和成果中心，支持勾选成果导出 Markdown。下图和上方桌面版下载对应 v1.0.3。
+1.0.4 桌面版与源码版新增工作台统计、16 周成长热力图、全局搜索和成果中心，支持勾选成果导出 Markdown。下图展示旧版 v1.0.3。
 
 ![UniOS v1.0.3 工作台](docs/dashboard.png)
 
