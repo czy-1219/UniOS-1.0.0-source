@@ -22,7 +22,10 @@ export function refreshActivity(id: string) {
   db.update(projects).set({ lastActivityAt: projectActivity(id), updatedAt: new Date().toISOString() }).where(eq(projects.id, id)).run();
 }
 export function getPulse(project: typeof projects.$inferSelect, projectTasks: (typeof tasks.$inferSelect)[], now = Date.now()) {
+  return projectPulse(project,projectTasks.length,projectTasks.filter(t=>t.status==="done").length,now);
+}
+export function projectPulse(project: typeof projects.$inferSelect,total:number,done:number,now=Date.now()):keyof typeof pulseLabels {
   if (project.status !== "active") return "inactive";
-  if (projectTasks.length && projectTasks.every(task => task.status === "done")) return "ready_to_archive";
+  if (total && done===total) return "ready_to_archive";
   return now - sortStamp(project.lastActivityAt ?? project.createdAt) > project.stalledThresholdDays * 86400000 ? "stalled" : "healthy";
 }

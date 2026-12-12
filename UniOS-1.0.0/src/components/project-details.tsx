@@ -73,7 +73,7 @@ export function ArtifactPanel({projectId, items}: {projectId:string;items:(typeo
   </div><div className="card">{items.map(item => {
     const file = item.filePath ? "/api/artifacts/"+item.filePath.split("/").map(encodeURIComponent).join("/") : null;
     const image = file && item.type === "image";
-    return <div className="record-row" key={item.id}><span className="tile-icon blue"><Paperclip size={17}/></span>
+    return <div className="record-row" id={"artifact-"+item.id} key={item.id}><span className="tile-icon blue"><Paperclip size={17}/></span>
       <div className="flow"><div><strong>{item.title}</strong><small>{item.summary || dateLabel(item.createdAt)}</small></div>
         {image && <a href={file} target="_blank" rel="noreferrer" aria-label={"预览 "+item.title}><Image src={file} alt={item.title} width={260} height={180} unoptimized className="artifact-preview"/></a>}
         <div className="inline">{file && <a className="text-link" href={file+"?download=1"}>下载文件</a>}<a target="_blank" rel="noreferrer" className="text-link" href={file ?? webUrl(item.url)}>{file ? "打开文件" : "打开链接"} <ExternalLink size={14}/></a></div>

@@ -3,7 +3,7 @@
 import { Suspense,useEffect,useRef,useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Activity, Archive, ArrowUpRight, Blocks, BookOpen, CalendarDays, Command, FolderKanban, Inbox, LayoutGrid, ListTodo, Moon, Plus, Settings, Sun, X } from "lucide-react";
+import { Search, Award, Activity, Archive, ArrowUpRight, Blocks, BookOpen, CalendarDays, Command, FolderKanban, Inbox, LayoutGrid, ListTodo, Moon, Plus, Settings, Sun, X } from "lucide-react";
 import { saveInbox } from "@/actions/mutations";
 import { RequestButton } from "@/components/request-button";
 import { ProjectTree,type ProjectTreeItem } from "@/components/project-tree";
@@ -11,8 +11,8 @@ import { CategoryTree } from "@/components/category-tree";
 import { noteTypes,skillCategories } from "@/lib/utils";
 
 const navigation = [
-  ["/", "成长首页", LayoutGrid], ["/projects", "项目", FolderKanban], ["/tasks", "待办", ListTodo], ["/skills", "技能", Blocks], ["/knowledge", "知识库", BookOpen],
-  ["/inbox", "收件箱", Inbox], ["/calendar", "日历", CalendarDays], ["/review", "周复盘", Archive], ["/settings", "设置", Settings],
+  ["/", "成长首页", LayoutGrid], ["/search","全局搜索",Search], ["/projects", "项目", FolderKanban], ["/tasks", "待办", ListTodo], ["/skills", "技能", Blocks], ["/knowledge", "知识库", BookOpen],
+  ["/inbox", "收件箱", Inbox], ["/calendar", "日历", CalendarDays], ["/portfolio", "成果中心", Award], ["/review", "周复盘", Archive], ["/settings", "设置", Settings],
 ] as const;
 
 export function Shell({ children, inboxCount, projects }: {children:React.ReactNode;inboxCount:number;projects:ProjectTreeItem[]}) {

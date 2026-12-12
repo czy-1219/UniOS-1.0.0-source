@@ -10,6 +10,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "start": "next start --hostname 127.0.0.1",
     "build": "next build",
+    "test": "tsx --test scripts/workspace.test.ts",
     "typecheck": "tsc --noEmit",
     "db:generate": "drizzle-kit generate",
     "db:push": "tsx src/db/migrate.ts",
